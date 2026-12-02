@@ -1,0 +1,31 @@
+{
+  "identifier" : "F48E1B20",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "6.99",
+      "familyShareable" : true,
+      "internalID" : "A91C3E01",
+      "localizations" : [
+        {
+          "description" : "Unlocks unlimited PDF, PNG and print exports, A4, A5 and US Letter print layouts, Laid and Speckled paper textures, and an ad-free library.",
+          "displayName" : "Typewriter Pro",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "typewriter_pro",
+      "referenceName" : "Typewriter Pro (PKR 2,000 / $6.99)",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "1001",
+    "_developerTeamID" : "",
+    "_lastSynchronizedDate" : 786326400
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
