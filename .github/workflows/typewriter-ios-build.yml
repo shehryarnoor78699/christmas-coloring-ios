@@ -9,7 +9,7 @@ on:
 jobs:
   build-typewriter-ios:
     name: Build, Sign & Upload Typewriter Notes IPA (Cloud Mac)
-    runs-on: macos-15
+    runs-on: macos-14
 
     steps:
       - name: 1. Checkout Repository
