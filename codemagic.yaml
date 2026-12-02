@@ -1,0 +1,89 @@
+workflows:
+  ios-appstore-release:
+    name: Typewriter Notes Native SwiftUI iOS Release (Build 1)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: typewriter-notes-ios
+          include: true
+          source: true
+    environment:
+      groups:
+        - appstore_credentials
+      xcode: latest
+    scripts:
+      - name: 1. Ensure XcodeGen Installed
+        script: |
+          which xcodegen || brew install xcodegen
+
+      - name: 2. Install Apple Distribution Certificate & Provisioning Profile
+        script: |
+          set -e
+          CERTIFICATE_PATH=$CM_BUILD_DIR/build_certificate.p12
+          MAC_P12_PATH=$CM_BUILD_DIR/mac_compat.p12
+          EXTRACTED_PEM=$CM_BUILD_DIR/extracted.pem
+          KEYCHAIN_PATH=$HOME/Library/Keychains/app-signing.keychain-db
+          KEYCHAIN_PASSWORD="TemporaryKeychainPass123!"
+
+          printf "%s" "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode > "$CERTIFICATE_PATH"
+          openssl pkcs12 -in "$CERTIFICATE_PATH" -passin "pass:$P12_PASSWORD" -nodes -out "$EXTRACTED_PEM"
+          /usr/bin/openssl pkcs12 -export -in "$EXTRACTED_PEM" -out "$MAC_P12_PATH" -passout "pass:$P12_PASSWORD"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" || true
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security import "$MAC_P12_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+
+          PP_UUID="b66c0bea-c884-4d81-8cb5-99873ad9764f"
+          cp "$CM_BUILD_DIR/iOS/profiles/TypewriterNotes_AppStore.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PP_UUID}.mobileprovision"
+          cp "$CM_BUILD_DIR/iOS/profiles/TypewriterNotes_AppStore.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/${PP_UUID}.mobileprovision"
+          echo "Installed TypewriterNotes_AppStore.mobileprovision -> $PP_UUID"
+
+      - name: 3. Generate Xcode Project, Archive, Sign, Export & Upload IPA
+        script: |
+          set -e
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf "%s\n" "$APPSTORE_API_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8
+          mkdir -p "$CM_BUILD_DIR/all_ipas"
+
+          cd "$CM_BUILD_DIR/iOS"
+          xcodegen generate
+
+          xcodebuild -resolvePackageDependencies \
+            -project TypewriterNotes.xcodeproj \
+            -scheme TypewriterNotes
+
+          xcodebuild clean archive \
+            -project TypewriterNotes.xcodeproj \
+            -scheme TypewriterNotes \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$CM_BUILD_DIR/build_typewriter.xcarchive"
+
+          mkdir -p "$CM_BUILD_DIR/export_typewriter"
+          xcodebuild -exportArchive \
+            -archivePath "$CM_BUILD_DIR/build_typewriter.xcarchive" \
+            -exportOptionsPlist "$CM_BUILD_DIR/iOS/ExportOptions.plist" \
+            -exportPath "$CM_BUILD_DIR/export_typewriter"
+
+          IPA_FILE=$(ls "$CM_BUILD_DIR/export_typewriter"/*.ipa | head -n 1)
+          cp "$IPA_FILE" "$CM_BUILD_DIR/all_ipas/TypewriterNotes_Build1.ipa"
+
+          echo "Uploading $IPA_FILE to Apple App Store Connect..."
+          xcrun altool --upload-app \
+            --type ios \
+            --file "$IPA_FILE" \
+            --apiKey "$APPSTORE_API_KEY_ID" \
+            --apiIssuer "$APPSTORE_ISSUER_ID"
+    artifacts:
+      - all_ipas/*.ipa
