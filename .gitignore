@@ -1,0 +1,14 @@
+**/build/
+**/.gradle/
+**/_vid_frames/
+**/_oracle_stage/
+**/Store/*.aab
+**/Store/*.apk
+**/Store/*.mp4
+**/Store/asc_*/
+**/Store/*_phone_*.png
+**/Store/*_tab*.png
+**/Store/*_feature_*.png
+**/Store/*_iap_review.png
+*.pyc
+__pycache__/

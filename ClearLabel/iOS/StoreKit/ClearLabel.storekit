@@ -1,0 +1,29 @@
+{
+  "identifier": "CL_STOREKIT_2026",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "6.99",
+      "familyShareable": true,
+      "internalID": "CLPRO001",
+      "localizations": [
+        {
+          "description": "Unlimited barcode & ingredient OCR scans and EU/US additive alerts forever.",
+          "displayName": "ClearLabel Pro Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "clearlabel_pro",
+      "referenceName": "ClearLabel Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "ClearLabel"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "identifier": "SZ_STOREKIT_2026",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "6.99",
+      "familyShareable": true,
+      "internalID": "SZPRO001",
+      "localizations": [
+        {
+          "description": "Unlimited seed-oil barcode & ingredient OCR scans forever.",
+          "displayName": "SeedZero Pro Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "seedzero_pro",
+      "referenceName": "SeedZero Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "SeedZero"
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

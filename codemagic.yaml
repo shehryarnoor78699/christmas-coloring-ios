@@ -1,0 +1,93 @@
+workflows:
+  ios-scanners-release:
+    name: ClearLabel & SeedZero Native SwiftUI iOS Release (Build 1)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: clean-food-scanners-ios
+          include: true
+          source: true
+    environment:
+      groups:
+        - appstore_credentials
+      xcode: latest
+    scripts:
+      - name: 1. Ensure XcodeGen Installed
+        script: |
+          which xcodegen || brew install xcodegen
+
+      - name: 2. Install Apple Distribution Certificate & Both Provisioning Profiles
+        script: |
+          set -e
+          CERTIFICATE_PATH=$CM_BUILD_DIR/build_certificate.p12
+          MAC_P12_PATH=$CM_BUILD_DIR/mac_compat.p12
+          EXTRACTED_PEM=$CM_BUILD_DIR/extracted.pem
+          KEYCHAIN_PATH=$HOME/Library/Keychains/app-signing.keychain-db
+          KEYCHAIN_PASSWORD="TemporaryKeychainPass123!"
+
+          printf "%s" "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode > "$CERTIFICATE_PATH"
+          openssl pkcs12 -in "$CERTIFICATE_PATH" -passin "pass:$P12_PASSWORD" -nodes -out "$EXTRACTED_PEM"
+          /usr/bin/openssl pkcs12 -export -in "$EXTRACTED_PEM" -out "$MAC_P12_PATH" -passout "pass:$P12_PASSWORD"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" || true
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security import "$MAC_P12_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+
+          CL_UUID="83c853ed-9c05-4b2c-80eb-d1caa0adf3be"
+          cp "$CM_BUILD_DIR/ClearLabel/iOS/profiles/ClearLabel_AppStore.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${CL_UUID}.mobileprovision"
+          cp "$CM_BUILD_DIR/ClearLabel/iOS/profiles/ClearLabel_AppStore.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/${CL_UUID}.mobileprovision"
+          echo "Installed ClearLabel_AppStore -> $CL_UUID"
+
+          SZ_UUID="078635e9-ac57-48e6-8c07-143649845000"
+          cp "$CM_BUILD_DIR/SeedZero/iOS/profiles/SeedZero_AppStore.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${SZ_UUID}.mobileprovision"
+          cp "$CM_BUILD_DIR/SeedZero/iOS/profiles/SeedZero_AppStore.mobileprovision" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/${SZ_UUID}.mobileprovision"
+          echo "Installed SeedZero_AppStore -> $SZ_UUID"
+
+      - name: 3. Build, Archive, Export & Upload ClearLabel + SeedZero IPAs
+        script: |
+          set -e
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf "%s\n" "$APPSTORE_API_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8
+          mkdir -p "$CM_BUILD_DIR/all_ipas"
+
+          for APP in ClearLabel SeedZero; do
+            echo "=== Building $APP ==="
+            cd "$CM_BUILD_DIR/$APP/iOS"
+            xcodegen generate
+
+            xcodebuild clean archive \
+              -project "${APP}.xcodeproj" \
+              -scheme "${APP}" \
+              -configuration Release \
+              -sdk iphoneos \
+              -archivePath "$CM_BUILD_DIR/build_${APP}.xcarchive"
+
+            mkdir -p "$CM_BUILD_DIR/export_${APP}"
+            xcodebuild -exportArchive \
+              -archivePath "$CM_BUILD_DIR/build_${APP}.xcarchive" \
+              -exportOptionsPlist "$CM_BUILD_DIR/$APP/iOS/ExportOptions.plist" \
+              -exportPath "$CM_BUILD_DIR/export_${APP}"
+
+            IPA_FILE=$(ls "$CM_BUILD_DIR/export_${APP}"/*.ipa | head -n 1)
+            cp "$IPA_FILE" "$CM_BUILD_DIR/all_ipas/${APP}_Build1.ipa"
+
+            echo "Uploading $IPA_FILE to App Store Connect (if App shell already exists)..."
+            xcrun altool --upload-app \
+              --type ios \
+              --file "$IPA_FILE" \
+              --apiKey "$APPSTORE_API_KEY_ID" \
+              --apiIssuer "$APPSTORE_ISSUER_ID" || echo "Note: Upload skipped/deferred until App record exists in App Store Connect."
+          done
+    artifacts:
+      - all_ipas/*.ipa
