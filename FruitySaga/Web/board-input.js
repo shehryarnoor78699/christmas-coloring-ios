@@ -1,0 +1,18 @@
+(function(root){
+'use strict';
+function attach(board,api){
+ let gesture=null,pending=null,frame=0;
+ const now=()=>Date.now(),key=s=>JSON.stringify(s.board.map(c=>c?[c.type,c.special||null,c.ripeness||0]:null));
+ function reset(g){if(!g)return;for(const i of[g.i,g.to]){const el=board.children[i];if(el){el.style.removeProperty('transform');el.style.removeProperty('z-index');el.querySelector?.('.fruit-art')?.style.removeProperty('transform');el.classList?.remove('dragging');}}}
+ function cancel(e){if(e&&gesture&&e.pointerId!==gesture.pointerId)return;const g=gesture;gesture=null;if(frame){cancelAnimationFrame(frame);frame=0;}reset(g);}
+ function draw(){frame=0;const g=gesture;if(!g||g.queued)return;const first=board.children[g.i],other=board.children[g.to];if(!first||!other||!api.adjacent(g.i,g.to)||!api.playable(g.to))return;const firstArt=first.querySelector?.('.fruit-art')||first,otherArt=other.querySelector?.('.fruit-art')||other;first.classList?.add('dragging');other.classList?.add('dragging');firstArt.style.transform='translate('+g.dx+'px,'+g.dy+'px)';otherArt.style.transform='translate('+(-g.dx)+'px,'+(-g.dy)+'px)';first.style.zIndex=other.style.zIndex='6';}
+ board.addEventListener('pointerdown',e=>{if(e.isPrimary===false||gesture)return;const cell=e.target.closest('[data-cell]'),s=api.state();if(!cell||cell.disabled||!s.playing)return;const queued=s.busy;if(queued&&(!s.stable||s.power))return;const i=+cell.dataset.cell;api.begin?.();gesture={i,to:null,pointerId:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,w:cell.offsetWidth+3,h:cell.offsetHeight+3,queued,epoch:s.epoch,key:queued?key(s):null};try{board.setPointerCapture(e.pointerId);}catch{}});
+ board.addEventListener('pointermove',e=>{const g=gesture;if(!g||e.pointerId!==g.pointerId)return;const s=api.state();if(s.power||(!g.queued&&s.busy))return;const x=e.clientX-g.x,y=e.clientY-g.y;if(Math.max(Math.abs(x),Math.abs(y))<5)return;if(!g.dragStarted){g.dragStarted=true;api.dragBegin?.();}const horizontal=Math.abs(x)>Math.abs(y),to=g.i+(horizontal?(x>0?1:-1):(y>0?8:-8));if(to!==g.to)reset(g);g.to=to;g.dx=horizontal?Math.max(-g.w,Math.min(g.w,x)):0;g.dy=horizontal?0:Math.max(-g.h,Math.min(g.h,y));if(!g.queued&&!frame)frame=requestAnimationFrame(draw);});
+ board.addEventListener('pointerup',e=>{const g=gesture;if(!g||e.pointerId!==g.pointerId)return;if(frame){cancelAnimationFrame(frame);frame=0;}if(!g.queued)draw();gesture=null;try{board.releasePointerCapture(e.pointerId);}catch{}const x=e.clientX-g.x,y=e.clientY-g.y,s=api.state();if(Math.max(Math.abs(x),Math.abs(y))<=16){reset(g);if(!s.busy)api.select(g.i);return;}const to=g.i+(Math.abs(x)>Math.abs(y)?(x>0?1:-1):(y>0?8:-8));if(!api.adjacent(g.i,to)||!api.playable(to)){reset(g);return;}if(g.queued||s.busy){reset(g);if(g.epoch===s.epoch&&s.stable&&!s.power){pending={a:g.i,b:to,epoch:s.epoch,key:key(s),at:now()};board.dataset.queuedSwipe='true';if(!s.busy)flush();}return;}if(s.power){reset(g);api.powerSwipe(g.i,to);}else api.attempt(g.i,to,{x:g.dx,y:g.dy});});
+ board.addEventListener('pointercancel',cancel);board.addEventListener('lostpointercapture',cancel);
+ function clear(){cancel();pending=null;delete board.dataset.queuedSwipe;}
+ function flush(){const s=api.state();if(s.busy)return;const p=pending;pending=null;delete board.dataset.queuedSwipe;if(p&&s.playing&&s.visible&&p.epoch===s.epoch&&now()-p.at<1800&&p.key===key(s))api.attempt(p.a,p.b);}
+ return{clear,flush,active:()=>!!gesture};
+}
+const api={attach};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FruitBoardInput=api;
+})(typeof window==='undefined'?globalThis:window);

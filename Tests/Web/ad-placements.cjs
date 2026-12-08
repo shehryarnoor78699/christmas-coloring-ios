@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),P=require('../../FruitySaga/Web/player.js');
+const slots=[],calls=[],body={dataset:{},classList:{add(){}},insertBefore(node){slots.push(node);}},document={body,createElement(){return{setAttribute(){},hidden:false}},querySelector(){return{};}},window={FruitPlayer:P,FruitMoriAds:{setScreen(name){calls.push(name)},isRewardedReady(){return false}},addEventListener(){}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../../FruitySaga/Web/ads.js'),'utf8'),{window,document,saved:{completed:{}},homeOpen:true});
+assert.equal(slots.length,1);assert.equal(slots[0].id,'ad-footer');assert.equal(slots[0].hidden,true);assert.equal(body.dataset.adScreen,'home');window.FruitAds.screen('game');assert.equal(slots[0].hidden,false);window.FruitAds.screen('orchard');assert.equal(slots[0].hidden,false);window.FruitAds.screen('home');assert.equal(slots[0].hidden,true);assert.deepEqual(calls,['home','game','orchard','home']);
+console.log('Ad placements passed: no header, one footer on game/orchard, no home ad, screen changes reach native host.');

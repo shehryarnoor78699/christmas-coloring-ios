@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),N=require('../../FruitySaga/Web/navigation.js'),G=require('../../FruitySaga/Web/progression.js'),R=require('../../FruitySaga/Web/results.js'),J=require('../../FruitySaga/Web/journey.js'),S=require('../../FruitySaga/Web/adventure.js'),P=require('../../FruitySaga/Web/player.js');
+const save={profile:{name:'Player'},completed:{1:{stars:5,score:1000},2:{stars:4,score:900}},active:null};
+assert.equal(N.shouldResume(save,2,true),false,'Completed history link must open Home');
+save.active={level:2,status:'playing'};assert.equal(N.shouldResume(save,2,true),false,'Old accidental replay state cannot reopen completed stage');
+assert.equal(N.shouldResume(save,3,true),true);assert.equal(N.shouldResume(save,3,false),false);assert.equal(N.shouldResume({...save,profile:null},3,true),false);
+assert.equal(N.current(save,{status:'won',level:2},G.frontier),3);assert.equal(N.current(save,{status:'playing',level:3},G.frontier),3);
+const model={won:true,level:2,stars:4,used:8,moves:16,score:'4,000',lives:10,offer:{coins:60},doubled:false,canDouble:true,canContinue:false,ready:false,notice:'Android only',reward:null,trail:{count:2,next:5,remaining:3},fruit:'',nextFruit:'',mainLabel:'Next level 3'};
+const html=R.html(model);assert.equal((html.match(/result-star earned/g)||[]).length,4);assert.equal((html.match(/result-star empty/g)||[]).length,1);
+for(const id of['finish-main','finish-home','finish-map','result-watch-ad','reward-ad-status'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+assert.ok(html.indexOf('id="finish-main"')<html.indexOf('id="result-watch-ad"'),'Next appears before the optional ad');assert.match(html,/3 more wins/);assert.match(html,/60 coins earned/);
+assert.doesNotMatch(R.html({...model,canDouble:false}),/id="result-watch-ad"/);
+const failed=R.html({...model,won:false,canDouble:false,canContinue:true,stars:0,failure:'mistakes',lives:9,mainLabel:'Try again'});assert.match(failed,/9 lives left/);assert.match(failed,/Watch &amp; continue|Watch & continue/);assert.doesNotMatch(failed,/result-star earned/);
+const badges={completed:{}};S.ensure(badges);for(let n=1;n<=10;n++)badges.completed[n]={stars:n<=5?4:3,score:1000};assert.equal(J.mastery(badges,10).stars,35);const coins=P.wallet(badges).coins;const e={status:'won',level:10,moves:8,ripeCreated:0,journeyStats:{version:1,chain:2,specials:1,clear:9}};const earned=J.award(badges,e);assert.equal(earned.mastery.length,1);assert.equal(earned.mastery[0].coins,50);assert.equal(P.wallet(badges).coins,coins+earned.coins);assert.equal(J.award(badges,e).coins,0,'No duplicate chest/mastery/mission bonus');assert.equal(J.mastery(badges,5).claimed,true);
+console.log('Navigation/results passed: completed URLs open Home, next frontier saved, unfinished levels resume, 5-star rendering, explicit Home/Next/map actions, optional ads follow Next, and one-time 35-star chapter mastery reward.');

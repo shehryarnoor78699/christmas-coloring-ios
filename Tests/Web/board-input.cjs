@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict'),Input=require('../../FruitySaga/Web/board-input.js');
+const listeners={},frames=new Map();let raf=0,calls=[],dragStarts=0,s={busy:false,playing:true,power:null,epoch:'a:0',stable:true,visible:true,board:Array.from({length:64},(_,i)=>({type:i%5,special:null}))};
+global.requestAnimationFrame=f=>{frames.set(++raf,f);return raf;};global.cancelAnimationFrame=i=>frames.delete(i);
+const style=()=>({removeProperty(k){delete this[k.replace(/-([a-z])/g,(_,c)=>c.toUpperCase())];}});
+const board={dataset:{},children:Array.from({length:64},()=>({style:style(),offsetWidth:40,offsetHeight:40})),addEventListener:(t,f)=>listeners[t]=f,setPointerCapture(){},releasePointerCapture(){}};
+const control=Input.attach(board,{state:()=>s,dragBegin:()=>dragStarts++,adjacent:(a,b)=>Math.abs(a%8-b%8)+Math.abs((a/8|0)-(b/8|0))===1,playable:i=>i>=0&&i<64,select:i=>calls.push(['select',i]),attempt:(...v)=>calls.push(['swap',...v]),powerSwipe:(...v)=>calls.push(['power',...v])});
+const e=(i,x,y,id=1,primary=true)=>({target:{closest:()=>({dataset:{cell:i},disabled:false,offsetWidth:40,offsetHeight:40})},clientX:x,clientY:y,pointerId:id,isPrimary:primary});
+const down=(i=0,id=1)=>listeners.pointerdown(e(i,0,0,id)),up=(x=40,id=1)=>listeners.pointerup(e(0,x,0,id));
+down();for(let i=0;i<100;i++)listeners.pointermove(e(0,30+i%10,0));assert.equal(frames.size,1,'Drag paints at most once per frame');assert.equal(dragStarts,1,'Clear a prior tap selection only once an actual drag begins');for(const f of frames.values())f();frames.clear();assert.ok(board.children[0].style.transform);up();assert.equal(calls.length,1);assert.deepEqual(calls[0].slice(0,3),['swap',0,1]);
+const beforeTaps=dragStarts;calls=[];down(0);up(0);down(1);up(0);assert.deepEqual(calls,[['select',0],['select',1]],'Two taps reach the selection handler in order');assert.equal(dragStarts,beforeTaps,'A tap must not clear the first selected fruit as a drag would');
+down();control.clear();assert.equal(board.children[0].style.transform,undefined);
+calls=[];down();listeners.pointerdown(e(9,0,0,2,false));listeners.pointercancel(e(0,0,0,2));up();assert.equal(calls.length,1,'Second finger cannot steal or cancel the first gesture');
+calls=[];down();listeners.lostpointercapture(e(0,0,0));up();assert.equal(calls.length,0,'Lost capture cannot leave a stuck drag');down();up();assert.equal(calls.length,1,'Next swipe still works after cancellation');
+calls=[];s.busy=true;down();up();assert.equal(calls.length,0);assert.equal(board.dataset.queuedSwipe,'true');s.busy=false;control.flush();assert.deepEqual(calls,[['swap',0,1]],'One settling-board swipe continues immediately after the animation');control.flush();assert.equal(calls.length,1,'Never replay twice');
+calls=[];s.busy=true;down();up();s.epoch='a:1';s.busy=false;control.flush();assert.equal(calls.length,0,'Never apply an old swipe to another turn');
+s.busy=true;down();up();s.board[1]={type:99};s.busy=false;control.flush();assert.equal(calls.length,0,'Never apply a swipe after a fruit change');
+s.busy=true;s.stable=false;down();up();s.busy=false;control.flush();assert.equal(calls.length,0,'Do not queue an intermediate cascade board');
+s.stable=true;s.busy=true;for(let i=0;i<100;i++){down();up();}s.visible=false;s.busy=false;control.flush();assert.equal(calls.length,0,'Navigation drops a queued gesture');s.visible=true;down();up();assert.equal(calls.length,1,'Rapid input cannot wedge the controller');
+console.log('Board input passed: coalesced drag frames, primary-pointer isolation, capture cancellation, single safe queued swipe, stale turn/fruit/navigation rejection, rapid-input recovery.');
+calls=[];s.busy=false;s.stable=true;for(const cell of board.children){cell.art={style:style()};cell.querySelector=()=>cell.art;cell.classList={add(){},remove(){}};}
+down();listeners.pointermove(e(0,25,0));up(25);assert.equal(frames.size,0,'Release cancels the pending paint frame');assert.equal(board.children[0].style.transform,undefined,'Tile background stays fixed');assert.equal(board.children[0].art.style.transform,'translate(25px,0px)','Fruit alone follows the finger');assert.equal(calls.length,1);control.clear();

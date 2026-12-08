@@ -1,0 +1,83 @@
+/* High-contrast orchard chrome and a compact victory card. */
+body.polished-ui #front-page .menu-top{background:linear-gradient(110deg,#124e5b,#236875)!important;border:1px solid #77bbaa!important;box-shadow:inset 0 1px #8cd9c350,0 3px 9px #153a3c40!important;color:#fff!important;border-radius:20px;padding:4px 8px!important;height:44px;min-height:44px}
+body.polished-ui #front-page #menu-profile{background:#ffffff12!important;border:1px solid #b8e6d64d!important;box-shadow:none!important;color:#fff!important;border-radius:17px!important}
+#front-page #menu-name{color:#fff!important;font-weight:500;font-size:12px!important}
+#front-page .menu-wallet b,#front-page .menu-energy b{color:#fff8db!important;font-size:15px!important;text-shadow:none}
+body.polished-ui #front-page .menu-top-actions button{background:#ffffff16!important;border:1px solid #a9d7c875!important;border-bottom:1px solid #a9d7c875!important;box-shadow:inset 0 1px #fff2!important;color:#fff!important;border-radius:10px!important}
+#front-page .brand-title{margin:-8px 0 0!important;width:min(100%,325px);line-height:1!important;transform:none!important;text-shadow:none!important;-webkit-text-stroke:0!important;display:block}
+#front-page .brand-title img{display:block;object-fit:contain;width:100%;height:auto;max-height:113px;filter:drop-shadow(0 3px 2px #32583d20)}
+#front-page .menu-copy{gap:11px!important}
+#front-page .home-hero-art{width:clamp(165px,21dvh,220px)!important;height:clamp(165px,21dvh,220px)!important}
+#front-page .home-trail-progress{font:500 12px var(--head);color:#493d18;letter-spacing:0;background:#fff9e8f5;border-color:#e4c66b;box-shadow:0 2px 0 #bc985a,0 3px 5px #48602a22}
+/* Reward remains readable while the native video is loading or unavailable. */
+body.polished-ui #front-page .menu-bottom>.earn-footer,#orchard-page .earn-footer{background:linear-gradient(115deg,#174d5b,#245f6a)!important;border:1px solid #70a998!important;border-radius:19px;box-shadow:inset 0 1px #afffe52b,0 3px 0 #173f49,0 5px 10px #143e3a30!important;grid-template-columns:35px minmax(0,1fr) auto;gap:10px;padding:12px 13px;min-height:76px;max-width:530px}
+#front-page .menu-bottom{max-width:530px!important}
+#front-page .earn-footer .earn-coin,#orchard-page .earn-footer .earn-coin{width:33px;height:33px}
+#front-page .earn-footer strong,#orchard-page .earn-footer strong{font:500 16px/1.15 var(--head)!important;color:#fff!important;letter-spacing:0!important;text-shadow:none!important}
+#front-page .earn-footer small,#orchard-page .earn-footer small{font:400 12px/1.4 var(--body)!important;color:#d2eee5!important;letter-spacing:0!important;margin-top:5px}
+body.polished-ui #front-page .earn-footer button,body.polished-ui #orchard-page .earn-footer button{min-height:42px;padding:8px 11px;font:600 12px/1.15 var(--head);gap:5px;letter-spacing:0;color:#fff!important;background:linear-gradient(#f280bd,#d32d8b)!important;border:1px solid #b12b77!important;border-top-color:#ffcde7!important;border-bottom:2px solid #8d255f!important;box-shadow:inset 0 1px #fff6,0 2px 0 #7b2a58!important;border-radius:12px!important}
+body.polished-ui #front-page .earn-footer button:disabled,body.polished-ui #orchard-page .earn-footer button:disabled{opacity:1!important;background:linear-gradient(#376d78,#2a5a65)!important;color:#f5fffc!important;border-color:#82acaa!important;border-bottom-color:#193e49!important;box-shadow:inset 0 1px #c7ffec22,0 2px 0 #153e46!important}
+#front-page .earn-footer button b,#orchard-page .earn-footer button b{color:#ffe09b!important;font-weight:600}
+#front-page .earn-footer button svg,#orchard-page .earn-footer button svg{width:18px;height:18px;flex:0 0 18px}
+#front-page .earn-status,#orchard-page .earn-status{color:#fff0b0;font-size:12px;letter-spacing:0}
+/* Result hierarchy: celebration, reward, Next, Home/map, then optional ad. */
+#modal:has(.result-screen){width:min(365px,calc(100vw - 24px));max-width:365px;padding:0!important;border:2px solid #fff7de!important;border-radius:27px!important;background:#fffaf0!important;box-shadow:0 4px 0 #9d7a52,0 18px 55px #143e4b66!important;max-height:calc(100dvh - var(--ad-space) - 16px);overflow:auto}
+#modal:has(.result-screen) .modal-close{top:10px;right:10px;background:#ffffff24!important;color:#fff!important;border:1px solid #ffffff80!important;box-shadow:none!important;width:28px;height:28px;font-size:23px;min-height:28px}
+#modal .result-screen{margin:0;text-align:center}
+#modal .result-hero{position:relative;overflow:hidden;padding:20px 16px 15px;background:radial-gradient(ellipse at 50% -20%,#fa98c8,#db3b95 55%,#a82a83);border-radius:24px 24px 0 0;border-bottom:3px solid #f0d88c;color:#fff}
+.result-hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 8% 50%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 88% 24%,#fff9 0 2px,transparent 3px),radial-gradient(circle at 79% 79%,#fff6 0 2px,transparent 3px),radial-gradient(circle at 20% 12%,#fff6 0 1px,transparent 2px)}
+#modal .result-level-tag{position:relative;font:600 10px var(--body);letter-spacing:1.4px;color:#fff8de;margin:0 28px}
+#modal .result-screen .result-hero h2{position:relative;font:600 34px/1.1 var(--head);color:#fff!important;text-shadow:0 2px 1px #8c2863!important;margin:8px 0 7px}
+#modal .result-screen .stars-awarded{min-height:53px;margin:0!important;gap:3px}
+#modal .result-star{font-size:35px;line-height:1.2;color:#ffdb62;text-shadow:0 -1px #fff8d6,0 2px #bf7918,0 4px #885625,0 5px 4px #6a235f44}
+#modal .result-star:nth-child(3){font-size:46px}#modal .result-star:nth-child(2),#modal .result-star:nth-child(4){font-size:40px}
+#modal .result-star.empty{color:#ecbedb;text-shadow:0 2px #a45a91;opacity:.8;transform:scale(.8)}
+.result-body{padding:12px 17px 16px}
+.result-performance{font:400 12px/1.4 var(--body);color:#5a6d71!important;margin:0 0 10px!important;letter-spacing:0}
+.result-totals{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #ead9ad;background:#fff3cd;border-radius:14px;padding:10px 12px;text-align:left}
+.result-totals>span:first-child{flex-shrink:0}.result-totals small{display:block;font:600 8px var(--body);letter-spacing:.6px;color:#85704a}.result-totals b{display:block;font:600 23px/1.15 var(--head);color:#314f55;margin-top:3px}
+.result-coin-total{display:flex;align-items:center;gap:7px;max-width:165px}.result-coin-total .coin-icon{display:block;width:29px;height:29px;flex:0 0 29px}.result-coin-total strong{font:500 15px/1.2 var(--head);color:#825918}
+.result-extras{display:grid;gap:4px;margin:8px 0;color:#447264;font:500 11px/1.35 var(--body);text-align:left}.result-extras span{display:block;background:#e8f5e8;border:1px solid #c7e1bf;border-radius:9px;padding:6px 8px}
+.result-milestone{position:relative;display:flex;justify-content:space-between;gap:7px;margin:10px 0 11px;padding-bottom:8px;font:500 11px var(--head);color:#766024;text-align:left}.result-milestone b{color:#8f5382;font-weight:500}.result-milestone i{position:absolute;bottom:0;left:0;right:0;height:4px;border-radius:8px;background:linear-gradient(90deg,#eab044 var(--fill),#e7ddc9 var(--fill))}
+#modal #finish-main.journey-next{display:flex;align-items:center;gap:11px;min-height:58px;width:100%;border-radius:18px!important;margin:11px 0 0!important;padding:9px 13px;box-shadow:inset 0 1px #ffe4f7c0,0 3px 0 #702267,0 5px 6px #62345b25!important}
+#modal #finish-main .next-fruit{width:34px;height:34px;flex:0 0 34px;margin:0;background:none;padding:0}
+#modal #finish-main>strong{flex:1;text-align:left;font:600 22px/1.1 var(--head);color:#fff!important;letter-spacing:0}
+#modal #finish-main .next-arrow{width:26px;height:26px;display:grid;place-items:center;font:500 34px/20px var(--head);color:#fff;background:#fff2;border-radius:50%}
+.result-destinations{display:flex;gap:9px;margin:11px 0 0}
+body.polished-ui #modal .result-destinations button{flex:1;min-height:35px;margin:0!important;padding:7px 10px;display:flex;justify-content:center;align-items:center;gap:7px;font:500 12px var(--head);color:#45656a!important;background:#f3f4e9!important;border:1px solid #c5d3c5!important;border-bottom:2px solid #a8beb1!important;box-shadow:none!important;border-radius:11px}
+.result-destinations svg{display:block;width:15px;height:15px;fill:currentColor}
+#modal .result-ad-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 8px;margin:13px 0 0!important;padding:10px!important;border-radius:13px;background:#eaf4f0;border:1px solid #c6dfd4;text-align:left}
+#modal .result-ad-offer>div>strong{display:block;font:500 14px/1.2 var(--head);color:#315d60}
+#modal .result-ad-offer>div>span{display:block;font:400 10px/1.35 var(--body);color:#5f7b77;margin-top:4px}
+body.polished-ui #modal #result-watch-ad{width:auto;min-height:37px;margin:0!important;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 9px;font:500 12px var(--head);white-space:nowrap;border-radius:10px;color:#fff!important;background:linear-gradient(#458984,#2c6b68)!important;border:1px solid #346f65!important;box-shadow:0 2px 0 #28524e!important}
+body.polished-ui #modal #result-watch-ad:disabled{opacity:1!important;color:#365b59!important;background:#dceae2!important;border-color:#b3cfc0!important;box-shadow:0 2px 0 #9eb7aa!important}
+#modal .result-ad-offer .ad-availability{grid-column:1/-1;font:400 10px/1.35 var(--body);margin:0!important;color:#5e7772;text-align:left}
+.result-fail-fruit{width:46px;height:46px;margin:5px auto}.result-loss .result-hero{background:radial-gradient(ellipse at top,#69b7b2,#326f82)!important}
+.mastery-preview{display:grid;gap:5px;margin-top:14px;padding:12px;border-radius:12px;background:#f8edff;border:1px solid #dec2e9;color:#7c4385}.mastery-preview b{font:600 23px var(--head);color:#b37d1d}.mastery-preview small{font:400 11px/1.4 var(--body);color:#725c7e}
+@media(max-width:359px){#front-page .brand-title{width:270px}body.polished-ui #front-page .menu-bottom>.earn-footer{grid-template-columns:27px minmax(0,1fr) auto;padding:10px 9px;gap:7px}#front-page .earn-footer strong{font-size:14px!important}#front-page .earn-footer small{font-size:11px!important}#front-page .earn-footer .earn-coin{width:26px;height:26px}body.polished-ui #front-page .earn-footer button{padding:8px 7px;font-size:11px}#modal .result-hero{padding-top:17px}.result-body{padding:10px 13px 13px}#modal #finish-main>strong{font-size:20px}}
+@media(max-height:700px){#front-page .home-hero-art{width:130px!important;height:130px!important}#front-page .brand-title{width:265px;max-height:90px}#front-page .menu-copy{gap:9px!important}#modal .result-hero{padding:15px 12px 10px}#modal .result-screen .result-hero h2{font-size:29px;margin:6px 0 3px}#modal .result-screen .stars-awarded{min-height:46px}#modal .result-star{font-size:31px}#modal .result-star:nth-child(3){font-size:41px}#modal .result-star:nth-child(2),#modal .result-star:nth-child(4){font-size:35px}.result-body{padding:10px 13px 13px}#modal #finish-main.journey-next{min-height:51px}.result-performance{font-size:11px}.result-totals{padding:8px 10px}.result-totals b{font-size:21px}}
+@media(max-height:510px) and (min-width:560px){#front-page .brand-title{grid-column:2;width:225px}#front-page .home-hero-art{width:125px!important;height:125px!important}body.polished-ui #front-page .menu-bottom>.earn-footer{min-height:57px;padding:8px 11px}#front-page .earn-footer strong{font-size:14px!important}#front-page .earn-footer small{font-size:11px!important}}
+
+/* The five-in-a-line reward uses the original dark, multicolour-seeded berry. */
+.prism-art{background-image:var(--fruit-atlas)!important;background-size:500% 500%!important;background-position:100% 100%!important;background-repeat:no-repeat!important}
+#game-shell .cell.special-bomb{background:radial-gradient(ellipse,#fff0bd,#f9f4dc 70%)!important;box-shadow:inset 0 0 0 1px #e2c778,0 1px 0 #6c999b44!important}
+#game-shell .cell.special-bomb .prism-art{clip-path:inset(2%);filter:drop-shadow(0 2px 1px #44263555)}
+
+/* Readable effects: fruits remain visible through a blast, then fall and settle. */
+#game-shell .board .clearing .fruit-art{animation:readable-juice-pop var(--pop-ms,260ms) cubic-bezier(.25,.6,.3,1) var(--clear-delay,0ms) both}
+@keyframes readable-juice-pop{0%{transform:scale(1);opacity:1}35%{transform:scale(1.13);opacity:1}58%{transform:scale(1.07);opacity:1}100%{transform:scale(.2) rotate(8deg);opacity:0}}
+#game-shell .board .dropping .fruit-art{animation:readable-fruit-fall var(--fall-ms,330ms) cubic-bezier(.2,.65,.35,1) both}
+@keyframes readable-fruit-fall{0%{transform:translate(var(--dx,0px),var(--dy,-40px));opacity:1}84%{transform:translate(0,0) scale(1.015,.975)}100%{transform:translate(0,0) scale(1)}}
+.fx-impact-ring{border-width:3px;box-shadow:0 0 11px #ffdb7d88}
+.fx-beam{height:10px;background:linear-gradient(0deg,transparent,#56cfff77,#fff 39% 61%,#ffe167bb,transparent);box-shadow:0 0 10px #6ce6ff88}
+#game-shell .power-target{outline:2px solid #ffe79b;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){#game-shell .board .clearing .fruit-art,#game-shell .board .dropping .fruit-art{animation-duration:1ms;animation-delay:0ms}}
+
+/* Peach is deliberately pink, cleft and velvety; orange keeps its citrus skin. */
+.peach-art{display:inline-block;background:var(--peach-art) center/contain no-repeat;vertical-align:middle}
+/* Lock interactions during effects without washing out the actual power art. */
+body.polished-ui #game-shell .play-dock button:disabled{opacity:1!important;background:linear-gradient(#fffef5,#fff3d8)!important;border-color:#c5b286!important;border-bottom-color:#a99263!important;box-shadow:inset 0 2px #fff,0 2px 0 #b6a073!important}
+#game-shell .play-dock button:disabled .power-art,#game-shell .play-dock button .power-art,#game-shell .play-dock button .tool-art,#game-shell .play-dock .power-svg{opacity:1!important}
+#game-shell .play-dock .power-svg{filter:drop-shadow(0 2px 1px #62452a3b)}
+#game-shell .play-dock button[data-quantity="0"]>b{color:#9a3154!important;background:linear-gradient(#fff4f1,#f8d5d8)!important;border-color:#d5a4af;box-shadow:inset 0 1px #fff}
+#game-shell #hint .tool-art{filter:drop-shadow(0 0 3px #ffdc7790)}

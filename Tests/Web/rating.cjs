@@ -1,0 +1,5 @@
+const assert=require('node:assert/strict'),R=require('../../FruitySaga/Web/rating.js'),P=require('../../FruitySaga/Web/player.js');
+const game=(moves,mistakes=0,continueCount=0)=>({status:'won',config:{moves:30},moves,mistakes,continueCount});
+assert.equal(R.stars(game(20)),5);assert.equal(R.stars(game(18)),5);assert.equal(R.stars(game(15)),4);assert.equal(R.stars(game(8)),3);assert.equal(R.stars(game(3)),2);assert.equal(R.stars(game(0)),1);assert.equal(R.stars(game(25,1)),4);assert.equal(R.stars(game(25,2)),3);assert.equal(R.stars(game(35,0,1)),3);assert.equal(R.stars({...game(30),status:'lost'}),0);
+const save={completed:{1:{stars:3,score:1000}},wallet:{coins:50,claimed:{1:50},welcomeClaimed:true}};assert.equal(P.award(save,1,5),20);assert.equal(P.wallet(save).coins,70);assert.equal(P.award(save,1,5),0);assert.equal(P.award(save,1,3),0);assert.equal(P.stageReward(5),70);
+console.log('Rating passed: 1–5 performance stars, mistake/continue caps, legacy three-star improvement, 70-coin five-star reward and no replay farming.');

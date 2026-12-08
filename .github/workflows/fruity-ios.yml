@@ -1,0 +1,70 @@
+name: Fruity Saga iOS
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Native simulator check or signed TestFlight upload
+        type: choice
+        default: release-check
+        options: [release-check, unsigned, testflight]
+permissions:
+  contents: read
+concurrency:
+  group: fruity-ios
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Extract isolated game source
+        run: |
+          python3 -m zipfile -e Fruity-Saga-code.zip game
+          python3 -m zipfile -e Fruity-Saga-art-1.zip game
+          python3 -m zipfile -e Fruity-Saga-art-2.zip game
+      - name: Select Xcode and validate game
+        working-directory: game
+        run: |
+          python3 scripts/select_xcode.py
+          brew install xcodegen
+          python3 scripts/validate.py
+          xcodegen generate --spec project.yml
+      - name: Build and test native game on iPhone
+        if: inputs.mode == 'unsigned'
+        working-directory: game
+        run: |
+          xcodebuild -project FruitySaga.xcodeproj -scheme FruitySaga -configuration Debug -sdk iphonesimulator -derivedDataPath build/Derived CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project FruitySaga.xcodeproj -scheme FruitySaga -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -derivedDataPath build/Derived -resultBundlePath build/FruitySaga.xcresult CODE_SIGNING_ALLOWED=NO test
+      - name: Capture actual iPhone and iPad game
+        if: inputs.mode == 'unsigned'
+        working-directory: game
+        run: python3 scripts/simulator.py
+      - name: Compile release without simulator-only capture code
+        if: inputs.mode != 'testflight'
+        working-directory: game
+        run: xcodebuild -project FruitySaga.xcodeproj -scheme FruitySaga -configuration Release -sdk iphoneos -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO build
+      - name: Sign and upload TestFlight build
+        if: inputs.mode == 'testflight'
+        working-directory: game
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.FRUITY_PROVISION_PROFILE_BASE64 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM_ID: RR89GK8L2G
+        run: python3 scripts/sign_and_upload.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Fruity-Saga-iOS-${{ github.run_number }}
+          path: |
+            game/build/evidence/
+            game/build/FruitySaga.xcresult/
+            game/build/export/*.ipa
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),E=require('../../FruitySaga/Web/engine.js'),J=require('../../FruitySaga/Web/journey.js'),P=require('../../FruitySaga/Web/player.js'),S=require('../../FruitySaga/Web/adventure.js');
+const dead=new E(1),types=dead.config.fruits;
+dead.board=Array.from({length:64},(_,i)=>({type:types[(Math.floor(i/8)+2*(i%8))%types.length],special:null,ripeness:i%3}));
+dead.board[0].special='row';dead.ice[9]=2;dead.moves=17;dead.mistakes=1;dead.shuffles=0;dead.score=720;dead.collected={[types[0]]:3};
+assert.equal(dead.findMove(),null);assert.equal(dead.groups().length,0);
+const before=dead.exportState(),bag=a=>a.filter(Boolean).map(c=>JSON.stringify(c)).sort();
+assert.ok(dead.ensurePlayable());assert.ok(dead.findMove());assert.equal(dead.groups().length,0);assert.deepEqual(bag(dead.board),bag(before.board));
+for(const key of ['moves','mistakes','score','shuffles','turn','gravity','ice','crates','moss','pods','collected'])assert.deepEqual(dead.exportState()[key],before[key],key+' preserved');
+assert.equal(dead.ensurePlayable(),false);const restored=new E(1);assert.ok(restored.importState(before));assert.ok(restored.ensurePlayable());
+dead.status='lost';assert.equal(dead.ensurePlayable(),false,'Never revive a failed attempt');
+for(let level=1;level<=100;level++){const e=new E(level),m=J.mission(level);assert.ok(m&&m.coins>0);assert.ok(J.stamp(e)||level%5!==0);assert.ok(e.findMove());assert.equal(e.groups().length,0);const state=e.exportState(),again=new E(level);assert.ok(again.importState(state));assert.deepEqual(again.journeyStats,e.journeyStats);assert.equal(J.stamp(again),false,'Starter cannot be stamped twice');}
+assert.equal(J.mission(101),null);
+const save={completed:{}},e=new E(5);J.stamp(e);e.status='won';e.moves=18;e.ripeCreated=4;e.journeyStats={version:1,chain:5,specials:3,clear:20};
+S.ensure(save);const coins=P.wallet(save).coins,charges=save.adventure.boosters.seed;
+for(let n=1;n<=5;n++)save.completed[n]={stars:3,score:1000};
+const reward=J.award(save,e);assert.equal(reward.chests.length,1);assert.ok(reward.bonus);assert.equal(P.wallet(save).coins,coins+reward.coins);assert.equal(save.adventure.boosters.seed,charges+1);
+const after=JSON.stringify(save);assert.equal(J.award(save,e).coins,0);assert.equal(JSON.stringify(save),after,'Replay cannot farm coins or chests');
+save.completed[10]={stars:5,score:2000};assert.equal(J.progress(save).count,5,'No skip-ahead chest');
+for(let n=6;n<=100;n++)save.completed[n]={stars:3,score:1000};
+assert.equal(J.award(save,e).chests.length,19);assert.equal(J.progress(save).count,100);
+e.status='lost';assert.equal(J.award(save,e).coins,0);
+console.log('Recovery and journey passed: restored dead board, free recovery with zero shuffles, identical fruit inventory/terrain/counters, 100 bonus missions, saved starters, 20 one-time contiguous reward chests.');

@@ -1,0 +1,10 @@
+const assert=require('assert/strict'),G=require('../../FruitySaga/Web/progression.js'),C=require('../../FruitySaga/Web/levels.js'),E=require('../../FruitySaga/Web/engine.js');
+const save={current:100,completed:{1:{stars:3},2:{stars:2},3:{stars:1},100:{stars:3}},profile:{name:'Existing Gardener'},wallet:{coins:140},active:{level:100,score:5540,moves:36,board:['retained']}};
+const before=JSON.stringify({profile:save.profile,wallet:save.wallet,completed:save.completed}),run=JSON.stringify(save.active);
+assert.equal(G.frontier(save),4);assert.equal(G.canPlay(save,100),false);assert.equal(G.resolve(save,2000),4);assert.equal(G.resolve(save,3),3);assert.equal(G.reconcile(save),4);assert.equal(save.active,null);assert.equal(JSON.stringify(save.parkedRuns[100]),run);assert.equal(JSON.stringify({profile:save.profile,wallet:save.wallet,completed:save.completed}),before);
+for(const id of [-1,0,1.5,NaN,2001,Infinity])assert.equal(G.canPlay(save,id),false);
+const fresh={completed:{}};assert.equal(G.frontier(fresh),1);assert.equal(G.canPlay(fresh,2),false);
+for(let id=1;id<=2000;id++){assert.equal(G.canPlay(fresh,id),true);if(id<2000)assert.equal(G.canPlay(fresh,id+1),false);fresh.completed[id]={stars:1};}
+assert.equal(G.frontier(fresh),2000);assert.equal(G.canPlay(fresh,2001),false);assert.equal(C.LEVELS.length,2000);
+const ongoing=new E(100),start=ongoing.exportState();ongoing.move(...ongoing.findMove());const snapshot=ongoing.exportState(),parked={...snapshot,attemptId:'original-run',runStart:start,runFrames:[{turn:ongoing.turn,score:ongoing.score}]},legacy={current:100,completed:{1:{stars:1}},active:parked};G.reconcile(legacy);for(let id=2;id<100;id++)legacy.completed[id]={stars:1};assert.equal(G.canPlay(legacy,100),true);const resumed=new E(100);assert.ok(resumed.importState(legacy.parkedRuns[100]));assert.deepEqual(resumed.exportState(),snapshot);assert.equal(legacy.parkedRuns[100].attemptId,'original-run');assert.deepEqual(legacy.parkedRuns[100].runStart,start);
+console.log('Progression passed: sequential 1→2000 unlock, gaps, old completion records, locked deep links, and exact parked-run/wallet preservation.');
