@@ -25,6 +25,8 @@ workflows:
           cp profiles/WaterSortAlchemist_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
       - name: 3. Build & Upload iOS IPA to App Store Connect
         script: |
+          set -e
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
           cd ios
           xcodegen generate
           xcodebuild archive -project WaterSortAlchemist.xcodeproj -scheme WaterSortAlchemist -configuration Release -archivePath build/WaterSortAlchemist.xcarchive -allowProvisioningUpdates
