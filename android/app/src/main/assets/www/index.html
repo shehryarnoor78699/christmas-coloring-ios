@@ -567,8 +567,16 @@ const PALETTE = {
   magenta: { top: '#ff70a6', mid: '#e01e5a', bot: '#800f2f', glow: '#ff4d6d' },
   cyan:    { top: '#64dfdf', mid: '#00b4d8', bot: '#0077b6', glow: '#48bfe3' },
   indigo:  { top: '#8093f1', mid: '#5e60ce', bot: '#3a0ca3', glow: '#7209b7' },
+  crimson: { top: '#ff758f', mid: '#d90429', bot: '#6a040f', glow: '#ef233c' },
+  lime:    { top: '#b5e48c', mid: '#76c893', bot: '#184e77', glow: '#99d98c' },
 };
 const CKEYS = Object.keys(PALETTE);
+const JAR_STYLES = [
+  { glassTint: 'rgba(10, 32, 42, 0.35)', rimColor: null },
+  { glassTint: 'rgba(16, 62, 48, 0.38)', rimColor: '#34d399' },
+  { glassTint: 'rgba(54, 24, 78, 0.38)', rimColor: '#c084fc' },
+  { glassTint: 'rgba(72, 44, 14, 0.38)', rimColor: '#fde047' },
+];
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -742,21 +750,38 @@ function updateCoinsUI() {
 }
 
 function getDifficultyMeta(lvl) {
-  if (lvl <= 10) return { label: `Easy Warm-Up (${lvl <= 4 ? 3 : 4} Colors)`, colors: lvl <= 4 ? 3 : 4 };
-  if (lvl <= 100) { const c = Math.min(7, 5 + Math.floor((lvl - 11) / 30)); return { label: `Medium (${c} Colors)`, colors: c }; }
-  if (lvl <= 1000) { const c = Math.min(9, 7 + Math.floor((lvl - 101) / 300)); return { label: `Hard + ? Hidden Layers (${c} Colors)`, colors: c }; }
-  const c = Math.min(10, 9 + (lvl % 2));
-  return { label: `Extreme Master (${c} Colors + ?)`, colors: c };
+  if (lvl <= 10) {
+    const c = lvl <= 3 ? 3 : (lvl <= 7 ? 4 : 5);
+    return { label: `Easy (${c} Colors • ${c + 2} Jars)`, colors: c, empty: 2 };
+  }
+  if (lvl <= 100) {
+    const c = Math.min(8, 5 + Math.floor((lvl - 11) / 22));
+    return { label: `Medium (${c} Colors • ${c + 2} Jars)`, colors: c, empty: 2 };
+  }
+  if (lvl <= 1000) {
+    const c = Math.min(10, 8 + Math.floor((lvl - 101) / 300));
+    return { label: `Hard (${c} Colors • ${c + 2} Jars)`, colors: c, empty: 2 };
+  }
+  const c = Math.min(12, 10 + (lvl % 3));
+  return { label: `Master (${c} Colors • ${c + 2} Jars)`, colors: c, empty: 2 };
 }
 
 function generateLevel(lvl) {
   const meta = getDifficultyMeta(lvl), n = meta.colors, pool = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) pool.push(CKEYS[i]);
+  // Shuffle color order per level seed so every level has a fresh color combination!
+  const shuffledColors = [...CKEYS];
+  let cs = (lvl * 7919 + 104729) % 233280;
+  for (let i = shuffledColors.length - 1; i > 0; i--) {
+    cs = (cs * 9301 + 49297) % 233280;
+    const j = cs % (i + 1);
+    [shuffledColors[i], shuffledColors[j]] = [shuffledColors[j], shuffledColors[i]];
+  }
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) pool.push(shuffledColors[i]);
   let s = (lvl * 9301 + 49297) % 233280;
   for (let i = pool.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; [pool[i], pool[s % (i + 1)]] = [pool[s % (i + 1)], pool[i]]; }
   const arr = [];
   for (let i = 0; i < n; i++) arr.push(pool.slice(i * 4, i * 4 + 4));
-  arr.push([], []);
+  for (let e = 0; e < meta.empty; e++) arr.push([]);
   return { arr, meta };
 }
 
@@ -789,8 +814,8 @@ function getFlaskRects() {
   const rows = [{ count: topCount, start: 0, y: CH * 0.355 }, { count: botCount, start: topCount, y: CH * 0.595 }];
   const rects = new Array(n);
   rows.forEach(r => {
-    const slotW = Math.min(82, (CW - 26) / Math.max(4, r.count)), totalW = r.count * slotW, x0 = (CW - totalW) / 2;
-    const sc = r.count >= 6 ? 0.78 : (r.count === 5 ? 0.88 : 1);
+    const slotW = Math.min(82, (CW - 22) / Math.max(4, r.count)), totalW = r.count * slotW, x0 = (CW - totalW) / 2;
+    const sc = r.count >= 7 ? 0.68 : (r.count === 6 ? 0.76 : (r.count === 5 ? 0.86 : 1));
     for (let i = 0; i < r.count; i++) rects[r.start + i] = { cx: x0 + i * slotW + slotW / 2, cy: r.y, sc };
   });
   return rects;
@@ -862,9 +887,10 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   ctx.save(); ctx.translate(cx, cy); if (angle) ctx.rotate(angle); ctx.translate(-cx, -cy);
   if (isSelected || isHint) { ctx.shadowColor = isSelected ? '#fde047' : '#38bdf8'; ctx.shadowBlur = 24; }
 
-  // Subtle dark glass backing behind liquid
+  // Subtle per-level themed glass backing behind liquid
+  const jStyle = JAR_STYLES[(currentLevel - 1) % JAR_STYLES.length];
   tracePearFlask(ctx, cx, cy, sc);
-  ctx.fillStyle = 'rgba(10, 32, 42, 0.35)';
+  ctx.fillStyle = jStyle.glassTint;
   ctx.fill();
   ctx.shadowBlur = 0;
 
@@ -874,6 +900,10 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   // Composite real 3D crystal glass sprite OVER the liquid!
   if (flaskSpriteReady) {
     ctx.drawImage(flaskSprite, cx - 44 * sc, cy - 68 * sc, 88 * sc, 138 * sc);
+    if (jStyle.rimColor) {
+      ctx.fillStyle = jStyle.rimColor;
+      ctx.beginPath(); ctx.arc(cx, cy - 49 * sc, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
+    }
   } else {
     tracePearFlask(ctx, cx, cy, sc);
     ctx.strokeStyle = isHint ? '#fde047' : 'rgba(224,242,254,0.85)';
