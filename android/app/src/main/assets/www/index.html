@@ -231,6 +231,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
   }
   .lvl-cell.hard { border-color: #f43f5e; background: linear-gradient(180deg, #7f1d1d, #450a0a); }
+  .lvl-cell.locked { opacity: 0.48; border-color: #475569; background: #0f172a; cursor: not-allowed; }
   .lvl-cell small { font-size: 8px; opacity: 0.85; }
 
   .plan-row {
@@ -652,6 +653,7 @@ function playCompleteChime() {
 }
 
 let currentLevel = parseInt(localStorage.getItem('ws_level') || '1', 10);
+let highestUnlocked = parseInt(localStorage.getItem('ws_unlocked') || String(currentLevel), 10);
 let coins = parseInt(localStorage.getItem('ws_coins') || '1250', 10);
 let isVip = localStorage.getItem('ws_vip') === '1';
 let flasks = [], history = [], selected = null, undosLeft = 5, extraUsed = false, hintPair = null, particles = [], pourAnim = null, pendingAdReward = null;
@@ -990,8 +992,14 @@ function animateCoinsToHUD(amount) {
 
 function checkWin() {
   if (flasks.every(f => f.length === 0 || isCompleted(f))) {
+    if (currentLevel + 1 > highestUnlocked) {
+      highestUnlocked = Math.min(10000, currentLevel + 1);
+      localStorage.setItem('ws_unlocked', String(highestUnlocked));
+    }
     animateCoinsToHUD(50);
     document.getElementById('winDesc').innerHTML = `Level ${currentLevel} Complete! Earned <strong>+50 Gold Coins</strong>.`;
+    const btn2x = document.querySelector('#winModal button[onclick*="2x"]');
+    if (btn2x) btn2x.style.display = 'flex';
     setTimeout(() => document.getElementById('winModal').classList.add('open'), 650);
   }
 }
@@ -1046,7 +1054,13 @@ function finishRewardAd() {
   else if (pendingAdReward === 'bundle') { coins += 300; updateCoinsUI(); toast('+300 Daily Coins Added!'); }
   else if (pendingAdReward === 'flask') { extraUsed = true; flasks.push([]); toast('+1 Extra Flask Added!'); }
   else if (pendingAdReward === 'hint') { coins += 50; updateCoinsUI(); showHint(); }
-  else if (pendingAdReward === '2x') { animateCoinsToHUD(50); setTimeout(() => { nextLevel(); toast('+100 Bonus Coins!'); }, 700); }
+  else if (pendingAdReward === '2x') {
+    animateCoinsToHUD(50);
+    const btn2x = document.querySelector('#winModal button[onclick*="2x"]');
+    if (btn2x) btn2x.style.display = 'none';
+    document.getElementById('winDesc').innerHTML = `2× Reward Claimed! Total <strong>+100 Gold Coins</strong> added!`;
+    toast('+100 Bonus Coins Added!');
+  }
   pendingAdReward = null;
 }
 
@@ -1073,10 +1087,14 @@ function renderLevelRange(startLvl) {
   for (let i = 0; i < 20; i++) {
     let lv = Math.min(10000, startLvl + i * (startLvl > 100 ? 250 : (startLvl > 10 ? 5 : 1)));
     if (startLvl === 5001 && i === 19) lv = 10000;
+    const locked = lv > highestUnlocked;
     const btn = document.createElement('button');
-    btn.className = 'lvl-cell' + (lv > 100 ? ' hard' : '');
-    btn.innerHTML = `${lv}<small>${lv <= 10 ? 'Easy' : (lv <= 100 ? 'Med' : (lv <= 1000 ? 'Hard' : 'Master'))}</small>`;
-    btn.onclick = () => { loadLevel(lv); showPage('playPage'); };
+    btn.className = 'lvl-cell' + (lv > 100 ? ' hard' : '') + (locked ? ' locked' : '');
+    btn.innerHTML = `${locked ? '🔒 ' : ''}${lv}<small>${lv <= 10 ? 'Easy' : (lv <= 100 ? 'Med' : (lv <= 1000 ? 'Hard' : 'Master'))}</small>`;
+    btn.onclick = () => {
+      if (locked) return toast(`Complete Level ${highestUnlocked} first!`);
+      loadLevel(lv); showPage('playPage');
+    };
     grid.appendChild(btn);
   }
 }
