@@ -916,10 +916,17 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   }
 
   if (isCompleted(layers) && !extraFill && overrideTopDelta === 0) {
-    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy - 76 * sc, 10 * sc, 0, Math.PI * 2); ctx.fill();
+    // Cork stopper on completed jar + emerald check badge!
+    const corkG = ctx.createLinearGradient(cx - 10 * sc, cy - 72 * sc, cx + 10 * sc, cy - 62 * sc);
+    corkG.addColorStop(0, '#d97706'); corkG.addColorStop(1, '#78350f');
+    ctx.fillStyle = corkG;
+    ctx.beginPath(); ctx.roundRect(cx - 11 * sc, cy - 74 * sc, 22 * sc, 12 * sc, 3 * sc); ctx.fill();
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy - 88 * sc, 10 * sc, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(12 * sc)}px sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText('✓', cx, cy - 72 * sc);
+    ctx.fillText('✓', cx, cy - 84 * sc);
   }
   ctx.restore();
 }
@@ -942,12 +949,15 @@ function drawBackground() {
     ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
   } else { ctx.fillStyle = '#103845'; ctx.fillRect(0, 0, CW, CH); }
   [CH * 0.355 + 63, CH * 0.595 + 63].forEach(sy => {
-    ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.roundRect(18, sy + 10, CW - 36, 14, 6); ctx.fill();
-    ctx.fillStyle = '#3b1f0b'; ctx.fillRect(36, sy + 13, 14, 11); ctx.fillRect(CW - 50, sy + 13, 14, 11);
-    const sg = ctx.createLinearGradient(0, sy, 0, sy + 16);
+    ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.beginPath(); ctx.roundRect(18, sy + 10, CW - 36, 15, 6); ctx.fill();
+    ctx.fillStyle = '#3b1f0b'; ctx.fillRect(36, sy + 13, 14, 12); ctx.fillRect(CW - 50, sy + 13, 14, 12);
+    const sg = ctx.createLinearGradient(0, sy, 0, sy + 17);
     sg.addColorStop(0, '#c88b4b'); sg.addColorStop(0.45, '#854f22'); sg.addColorStop(1, '#44240b');
-    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(14, sy, CW - 28, 16, 6); ctx.fill();
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(14, sy, CW - 28, 17, 6); ctx.fill();
     ctx.strokeStyle = '#e5a96b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(18, sy + 1); ctx.lineTo(CW - 18, sy + 1); ctx.stroke();
+    // Engraved Brass Corner Plates on shelf
+    ctx.fillStyle = '#d97706'; ctx.fillRect(16, sy + 2, 18, 13); ctx.fillRect(CW - 34, sy + 2, 18, 13);
+    ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1; ctx.strokeRect(16, sy + 2, 18, 13); ctx.strokeRect(CW - 34, sy + 2, 18, 13);
   });
 }
 
