@@ -328,9 +328,12 @@
   <!-- PAGE 1: HOME PAGE -->
   <div class="page active" id="homePage">
     <div class="top-hud">
-      <button class="wood-circle-btn" onclick="showPage('vipPage')" title="Settings & VIP">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
-      </button>
+      <div style="display:flex;gap:6px;">
+        <button class="wood-circle-btn" onclick="showPage('vipPage')" title="Settings & VIP">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+        </button>
+        <button class="wood-circle-btn sound-btn" onclick="toggleSound()" title="Sound On/Off"></button>
+      </div>
       <div class="crest-wrap">
         <div class="crest-banner"><h1>Water Sort Puzzle</h1></div>
       </div>
@@ -347,6 +350,7 @@
       </div>
       <div class="home-title">Alchemist Lab</div>
       <div class="home-sub">10,000+ Solvable Levels • Relaxing Water Sort</div>
+      <div id="leaguePill" style="margin-top:8px;padding:6px 14px;border-radius:16px;background:rgba(15,23,42,0.78);border:1.5px solid #fbbf24;color:#fde68a;font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px;">🏆 Bronze Alchemist • 0 Trophies</div>
 
       <button class="play-big-btn" id="homePlayBtn" onclick="startFromHome()">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>
@@ -385,9 +389,12 @@
     <canvas id="gameCanvas"></canvas>
     <div class="play-overlay">
       <div class="top-hud">
-        <button class="wood-circle-btn" onclick="showPage('homePage')" title="Back to Home">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        </button>
+        <div style="display:flex;gap:6px;">
+          <button class="wood-circle-btn" onclick="showPage('homePage')" title="Back to Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button class="wood-circle-btn sound-btn" onclick="toggleSound()" title="Sound On/Off"></button>
+        </div>
         <div class="crest-wrap">
           <div class="crest-banner"><h1>Water Sort Puzzle</h1></div>
           <div class="level-plaque" id="lvlBadge">Level 1</div>
@@ -410,7 +417,7 @@
             <button class="ornate-btn btn-flask" onclick="addExtraFlask()">
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-4.5 7.5A3 3 0 0 0 8 20h8a3 3 0 0 0 2.5-4.5L14 8V3"/><path d="M12 12v4M10 14h4"/></svg>
               <span class="b-lbl">+1 Flask</span>
-              <span class="b-sub" id="flaskSub">Video Ad</span>
+              <span class="b-sub" id="flaskSub">150 Coins</span>
             </button>
             <button class="ornate-btn btn-hint" onclick="showHint()">
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg>
@@ -431,18 +438,18 @@
   <div class="page" id="levelsPage">
     <div class="top-hud">
       <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <div class="crest-wrap"><div class="crest-banner"><h1>10,000 Level Map</h1></div></div>
-      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+      <div class="crest-wrap"><div class="crest-banner"><h1>10,000 Levels</h1></div></div>
+      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem"><svg viewBox="0 0 24 24" width="15" height="15"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div><span class="coin-val">1,250</span></div>
     </div>
     <div class="scroll-body">
       <div class="section-card">
-        <h2>Difficulty Progression (1 – 10,000)</h2>
-        <p>Levels 1–10 are Easy Warm-Up. Levels 11–10,000 scale up to 10 Colors &amp; Mystery (?) Layers!</p>
+        <h2>Select Level (1 – 10,000)</h2>
+        <p>Beat each level to unlock the next challenge.</p>
         <div class="tier-btn-row">
-          <button class="tier-btn" onclick="renderLevelRange(1)">Levels 1–10<span>Easy Warm-Up (3–4 Colors)</span></button>
-          <button class="tier-btn" onclick="renderLevelRange(11)">Levels 11–100<span>Medium (5–7 Colors)</span></button>
-          <button class="tier-btn" onclick="renderLevelRange(101)">Levels 101–1,000<span>Hard + Mystery ? Layers</span></button>
-          <button class="tier-btn" onclick="renderLevelRange(5001)">Levels 1,001–10,000<span>Extreme Master (9–10 Colors)</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(1)">1 – 10<span>Easy Warm-Up</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(11)">11 – 100<span>Medium</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(101)">101 – 1,000<span>Hard</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(5001)">1,001 – 10,000<span>Master</span></button>
         </div>
         <div class="lvl-grid" id="lvlGrid"></div>
       </div>
@@ -462,31 +469,45 @@
   <div class="page" id="shopPage">
     <div class="top-hud">
       <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <div class="crest-wrap"><div class="crest-banner"><h1>Coins &amp; Video Ads</h1></div></div>
-      <div class="coin-badge"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+      <div class="crest-wrap"><div class="crest-banner"><h1>Coin Shop</h1></div></div>
+      <div class="coin-badge"><div class="coin-gem"><svg viewBox="0 0 24 24" width="15" height="15"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div><span class="coin-val">1,250</span></div>
     </div>
     <div class="scroll-body">
       <div class="section-card">
-        <h2>Free Coins (Rewarded Video Ads)</h2>
-        <p>Watch short rewarded video ads to earn free coins, hints, and extra flasks anytime.</p>
+        <h2>Free Coins (Watch Video)</h2>
         <div class="plan-row best" onclick="watchRewardAd('coins')">
-          <div><strong>Watch Video Ad → +150 Coins</strong><small>Instant Coin Reward (AdMob Rewarded)</small></div>
+          <div><strong>+150 Gold Coins</strong><small>Watch Short Video Ad</small></div>
           <div class="plan-price">FREE AD</div>
         </div>
         <div class="plan-row" onclick="watchRewardAd('bundle')">
-          <div><strong>Daily Video Chest → +300 Coins</strong><small>Bonus Daily Rewarded Ad</small></div>
+          <div><strong>+300 Daily Bonus</strong><small>Watch Bonus Video Ad</small></div>
           <div class="plan-price">+300 AD</div>
         </div>
       </div>
       <div class="section-card">
-        <h2>Coin Packs (StoreKit 2 / Play Billing)</h2>
+        <h2>Gold Coin Packs</h2>
         <div class="plan-row" onclick="buyCoins(1000)">
-          <div><strong>Pouch of 1,000 Gold Coins</strong><small>20 Hints or Booster Uses</small></div>
+          <div><strong>1,000 Gold Coins</strong><small>Hints, +1 Flask, Undos &amp; Styles</small></div>
           <div class="plan-price">$1.99</div>
         </div>
         <div class="plan-row" onclick="buyCoins(5000)">
-          <div><strong>Alchemist Chest (5,000 Coins)</strong><small>Best Value Coin Chest</small></div>
+          <div><strong>5,000 Gold Coins</strong><small>Best Value • Unlock All Flask Styles</small></div>
           <div class="plan-price">$4.99</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h2>Flask Styles (Spend Coins)</h2>
+        <div class="plan-row" onclick="buyOrEquipSkin('crystal', 0)">
+          <div><strong>Crystal Lab Flasks</strong><small>Classic 3D Crystal Glass</small></div>
+          <div class="plan-price" id="skinBtn_crystal">Equipped</div>
+        </div>
+        <div class="plan-row" onclick="buyOrEquipSkin('gold', 1000)">
+          <div><strong>Royal Gold Rim Flasks</strong><small>Glowing Gold Rim &amp; Stardust</small></div>
+          <div class="plan-price" id="skinBtn_gold">1,000 Coins</div>
+        </div>
+        <div class="plan-row" onclick="buyOrEquipSkin('neon', 2500)">
+          <div><strong>Neon Rune Flasks</strong><small>Arcane Cyan Aura &amp; Sparkles</small></div>
+          <div class="plan-price" id="skinBtn_neon">2,500 Coins</div>
         </div>
       </div>
     </div>
@@ -501,36 +522,32 @@
     </div>
   </div>
 
-  <!-- PAGE 5: VIP $9.99 & SKINS PAGE -->
+  <!-- PAGE 5: VIP PASS PAGE (CLEAN & HONEST BENEFITS ONLY) -->
   <div class="page" id="vipPage">
     <div class="top-hud">
       <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <div class="crest-wrap"><div class="crest-banner"><h1>Alchemist VIP &amp; Skins</h1></div></div>
-      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+      <div class="crest-wrap"><div class="crest-banner"><h1>Alchemist VIP</h1></div></div>
+      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem"><svg viewBox="0 0 24 24" width="15" height="15"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div><span class="coin-val">1,250</span></div>
     </div>
     <div class="scroll-body">
       <div class="section-card">
-        <h2>Alchemist VIP Pass (Zero Ads)</h2>
-        <p>Remove all Banner &amp; Interstitial ads, get Unlimited Undos, +1 Free Flask per level &amp; all Flask Skins.</p>
+        <h2>Alchemist VIP Pass</h2>
+        <p>Remove Banner Ads • Unlimited Undos • Free +1 Flask &amp; Free Hints.</p>
         <div class="plan-row best" onclick="activateVip('watersort_vip_lifetime')">
-          <div><strong>Lifetime VIP Unlock ($10)</strong><small>Pay Once • Forever Ad-Free + All Skins &amp; Boosters</small></div>
+          <div><strong>Lifetime VIP Unlock</strong><small>One-Time Payment • Forever Ad-Free</small></div>
           <div class="plan-price">$9.99</div>
         </div>
         <div class="plan-row" onclick="activateVip('watersort_vip_monthly')">
-          <div><strong>Monthly Alchemist VIP</strong><small>Ad-Free + Daily 250 Coins + Unlimited Undos</small></div>
+          <div><strong>Monthly VIP Pass</strong><small>Ad-Free + Free Boosters (Auto-Renews)</small></div>
           <div class="plan-price">$4.99 / mo</div>
         </div>
         <div class="plan-row" onclick="activateVip('watersort_vip_weekly')">
-          <div><strong>Weekly Alchemist VIP</strong><small>Full VIP Access for 7 Days</small></div>
+          <div><strong>Weekly VIP Pass</strong><small>Ad-Free + Free Boosters (7 Days)</small></div>
           <div class="plan-price">$2.99 / wk</div>
         </div>
-        <button class="cta-btn" style="background:rgba(255,255,255,0.12);border-color:#94a3b8;font-size:12px;padding:9px;" onclick="restorePurchases()">Restore Previous Purchases</button>
-      </div>
-      <div class="section-card">
-        <h2>Unlockable Flask Skins</h2>
-        <div class="plan-row" onclick="toast('Crystal Lab Flasks Active!')"><div><strong>1. Crystal Lab Flasks</strong><small>Unlocked by Default</small></div><div class="plan-price">Active</div></div>
-        <div class="plan-row" onclick="toast('Unlock at Level 25 or VIP!')"><div><strong>2. Starlight Potion Bottles</strong><small>Glowing Rune Neck + Nebula Glass</small></div><div class="plan-price">VIP / Lv 25</div></div>
-        <div class="plan-row" onclick="toast('Unlock at Level 100 or VIP!')"><div><strong>3. Dragonfire Gold Flasks</strong><small>Royal Gold Crest + Ember Sparkles</small></div><div class="plan-price">VIP / Lv 100</div></div>
+        <div style="text-align:center;margin-top:8px;">
+          <span onclick="restorePurchases()" style="color:#fde68a;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;">Restore Previous Purchases</span>
+        </div>
       </div>
     </div>
     <div>
@@ -540,7 +557,7 @@
         <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
         <button class="nav-item active" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
       </div>
-      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (Hidden for VIP)</span><span style="color:#fde047;font-weight:800;" onclick="activateVip('Lifetime VIP ($9.99)')">Unlock $9.99</span></div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;" onclick="activateVip('watersort_vip_lifetime')">Unlock $9.99</span></div>
     </div>
   </div>
 
@@ -578,18 +595,18 @@
 
 <script>
 const PALETTE = {
-  coral:   { top: '#ff5c8a', mid: '#ff1f5a', bot: '#a80734', glow: '#ff477e' },
-  mint:    { top: '#34f5a8', mid: '#00c878', bot: '#046c44', glow: '#10b981' },
-  violet:  { top: '#c77dff', mid: '#9d4edd', bot: '#5a189a', glow: '#b5179e' },
-  gold:    { top: '#ffe047', mid: '#ffb703', bot: '#b45309', glow: '#fbbf24' },
-  sky:     { top: '#48cae4', mid: '#0096c7', bot: '#023e8a', glow: '#00b4d8' },
-  amber:   { top: '#ff9e44', mid: '#f77f00', bot: '#9e2a2b', glow: '#fb8500' },
-  emerald: { top: '#52b788', mid: '#2d6a4f', bot: '#1b4332', glow: '#40916c' },
-  magenta: { top: '#ff70a6', mid: '#e01e5a', bot: '#800f2f', glow: '#ff4d6d' },
-  cyan:    { top: '#64dfdf', mid: '#00b4d8', bot: '#0077b6', glow: '#48bfe3' },
-  indigo:  { top: '#8093f1', mid: '#5e60ce', bot: '#3a0ca3', glow: '#7209b7' },
-  crimson: { top: '#ff758f', mid: '#d90429', bot: '#6a040f', glow: '#ef233c' },
-  lime:    { top: '#b5e48c', mid: '#76c893', bot: '#184e77', glow: '#99d98c' },
+  coral:   { top: '#ff4d79', mid: '#ff0a47', bot: '#c90032', glow: '#ff2a5f' },
+  mint:    { top: '#2eff9b', mid: '#00d96f', bot: '#009e4e', glow: '#00f580' },
+  violet:  { top: '#d966ff', mid: '#a200ff', bot: '#6a00b8', glow: '#c233ff' },
+  gold:    { top: '#fff033', mid: '#ffb800', bot: '#d97700', glow: '#ffd500' },
+  sky:     { top: '#33d6ff', mid: '#0099ff', bot: '#005ce6', glow: '#00b8ff' },
+  amber:   { top: '#ff9433', mid: '#ff5e00', bot: '#cc3d00', glow: '#ff7700' },
+  emerald: { top: '#33ff77', mid: '#00c853', bot: '#007e33', glow: '#00e676' },
+  magenta: { top: '#ff4da6', mid: '#e60073', bot: '#99004d', glow: '#ff1a8c' },
+  cyan:    { top: '#4dffff', mid: '#00d4e6', bot: '#0088a3', glow: '#00f0ff' },
+  indigo:  { top: '#7a8cff', mid: '#3d5afe', bot: '#1a237e', glow: '#536dfe' },
+  crimson: { top: '#ff5252', mid: '#d50000', bot: '#8e0000', glow: '#ff1744' },
+  lime:    { top: '#c6ff00', mid: '#8fd400', bot: '#4a8000', glow: '#aeea00' },
 };
 const CKEYS = Object.keys(PALETTE);
 const JAR_STYLES = [
@@ -627,55 +644,88 @@ window.addEventListener('resize', resizeCanvas);
 
 let audioCtx = null;
 let bgMusicStarted = false;
-function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  if (!bgMusicStarted) startAmbientMusic();
+let masterGain = null;
+let soundEnabled = localStorage.getItem('ws_sound') !== '0';
+
+function updateSoundUI() {
+  const icoOn = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const icoOff = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+  document.querySelectorAll('.sound-btn').forEach(b => {
+    b.innerHTML = soundEnabled ? icoOn : icoOff;
+    b.style.opacity = soundEnabled ? '1' : '0.62';
+  });
 }
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('ws_sound', soundEnabled ? '1' : '0');
+  ensureAudio();
+  if (masterGain && audioCtx) masterGain.gain.setValueAtTime(soundEnabled ? 0.9 : 0.0, audioCtx.currentTime);
+  updateSoundUI();
+  toast(soundEnabled ? 'Sound & Music On' : 'Sound Muted');
+  if (soundEnabled) playGlassTap(960);
+}
+
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundEnabled ? 0.9 : 0.0;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!bgMusicStarted) startAmbientMusic();
+  } catch (e) {}
+}
+
 function startAmbientMusic() {
   bgMusicStarted = true;
   try {
-    // Gentle soothing flowing-water + harmonic chime ambient loop
     const dur = 4.0;
     const bufSize = Math.floor(audioCtx.sampleRate * dur);
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const d = buf.getChannelData(0);
     let last = 0;
-    for (let i = 0; i < bufSize; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 1.4; }
+    for (let i = 0; i < bufSize; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 1.6; }
     const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lpf = audioCtx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 420;
-    const mg = audioCtx.createGain(); mg.gain.value = 0.055;
-    src.connect(lpf); lpf.connect(mg); mg.connect(audioCtx.destination); src.start();
+    const lpf = audioCtx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 460;
+    const mg = audioCtx.createGain(); mg.gain.value = 0.09;
+    src.connect(lpf); lpf.connect(mg); mg.connect(masterGain); src.start();
 
     const chords = [[261.63, 329.63, 392.0], [293.66, 369.99, 440.0], [246.94, 329.63, 392.0]];
     let ci = 0;
     setInterval(() => {
-      if (!audioCtx || audioCtx.state !== 'running') return;
+      if (!soundEnabled || !audioCtx || audioCtx.state !== 'running') return;
       const now = audioCtx.currentTime;
       chords[ci % chords.length].forEach((f, idx) => {
         const o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(f, now + idx * 0.18);
         g.gain.setValueAtTime(0.001, now + idx * 0.18);
-        g.gain.linearRampToValueAtTime(0.024, now + idx * 0.18 + 0.4);
+        g.gain.linearRampToValueAtTime(0.035, now + idx * 0.18 + 0.35);
         g.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.18 + 2.4);
-        o.connect(g); g.connect(audioCtx.destination);
+        o.connect(g); g.connect(masterGain);
         o.start(now + idx * 0.18); o.stop(now + idx * 0.18 + 2.5);
       });
       ci++;
     }, 3200);
   } catch (e) {}
 }
-function playGlassTap(pitch = 880) {
+
+function playGlassTap(pitch = 940) {
+  if (!soundEnabled) return;
   try {
     ensureAudio();
     const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = 'sine'; o.frequency.setValueAtTime(pitch, now);
-    o.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.06);
-    g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
+    o.frequency.exponentialRampToValueAtTime(pitch * 1.2, now + 0.06);
+    g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    o.connect(g); g.connect(masterGain); o.start(now); o.stop(now + 0.17);
   } catch(e){}
 }
-function playWaterPourSound(durationMs = 540) {
+
+function playWaterPourSound(durationMs = 560) {
+  if (!soundEnabled) return;
   try {
     ensureAudio();
     const now = audioCtx.currentTime, dur = durationMs / 1000;
@@ -683,41 +733,46 @@ function playWaterPourSound(durationMs = 540) {
     const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     let last = 0;
-    for (let i = 0; i < bufSize; i++) { last = (last + 0.06 * (Math.random() * 2 - 1)) / 1.06; data[i] = last * 3.2; }
+    for (let i = 0; i < bufSize; i++) { last = (last + 0.08 * (Math.random() * 2 - 1)) / 1.08; data[i] = last * 4.5; }
     const noise = audioCtx.createBufferSource(); noise.buffer = buf;
     const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass'; filter.frequency.setValueAtTime(650, now);
-    filter.frequency.exponentialRampToValueAtTime(1450, now + dur); filter.Q.value = 2.4;
+    filter.type = 'bandpass'; filter.frequency.setValueAtTime(700, now);
+    filter.frequency.exponentialRampToValueAtTime(1650, now + dur); filter.Q.value = 1.8;
     const nGain = audioCtx.createGain();
-    nGain.gain.setValueAtTime(0.001, now); nGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
-    nGain.gain.exponentialRampToValueAtTime(0.01, now + dur);
-    noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination); noise.start(now);
-    for (let k = 0; k < 6; k++) {
-      const t = now + 0.05 + (k * (dur - 0.1) / 6);
+    nGain.gain.setValueAtTime(0.01, now); nGain.gain.linearRampToValueAtTime(0.55, now + 0.06);
+    nGain.gain.exponentialRampToValueAtTime(0.02, now + dur);
+    noise.connect(filter); filter.connect(nGain); nGain.connect(masterGain); noise.start(now);
+    for (let k = 0; k < 9; k++) {
+      const t = now + 0.03 + (k * (dur - 0.06) / 9);
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      const base = 340 + k * 75 + Math.random() * 45;
+      const base = 320 + k * 72 + Math.random() * 40;
       o.type = 'sine'; o.frequency.setValueAtTime(base, t);
-      o.frequency.exponentialRampToValueAtTime(base * 1.55, t + 0.065);
-      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.08);
+      o.frequency.exponentialRampToValueAtTime(base * 1.65, t + 0.06);
+      g.gain.setValueAtTime(0.24, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.08);
     }
   } catch(e){}
 }
+
 function playCompleteChime() {
+  if (!soundEnabled) return;
   try {
     ensureAudio();
     [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
       const t = audioCtx.currentTime + i * 0.07, o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
-      g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.3);
+      g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      o.connect(g); g.connect(masterGain); o.start(t); o.stop(t + 0.32);
     });
   } catch(e){}
 }
 
 let currentLevel = parseInt(localStorage.getItem('ws_level') || '1', 10);
 let highestUnlocked = parseInt(localStorage.getItem('ws_unlocked') || String(currentLevel), 10);
-let coins = parseInt(localStorage.getItem('ws_coins') || '1250', 10);
+let coins = parseInt(localStorage.getItem('ws_coins') || '200', 10);
+let trophies = parseInt(localStorage.getItem('ws_trophies') || '0', 10);
+let unlockedSkins = JSON.parse(localStorage.getItem('ws_skins') || '["crystal"]');
+let activeSkin = localStorage.getItem('ws_skin') || 'crystal';
 let isVip = localStorage.getItem('ws_vip') === '1';
 let flasks = [], history = [], selected = null, undosLeft = 5, extraUsed = false, hintPair = null, particles = [], pourAnim = null, pendingAdReward = null;
 
@@ -753,12 +808,52 @@ window.onNativeCoinsGranted = function(amount) {
 };
 function applyVipState() {
   document.querySelectorAll('.admob-strip').forEach(el => {
-    if (isVip || !isNativeApp()) el.style.display = 'none';
-    else { el.style.background = 'transparent'; el.style.borderColor = 'transparent'; el.innerHTML = ''; el.style.height = '54px'; }
+    if (isVip) el.style.display = 'none';
+    else {
+      el.style.display = 'flex';
+      if (isNativeApp()) { el.style.background = 'transparent'; el.style.borderColor = 'transparent'; el.innerHTML = ''; el.style.height = '54px'; }
+    }
   });
-  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : `${undosLeft} Free`;
-  document.getElementById('flaskSub').textContent = isVip ? 'VIP Free' : 'Video Ad';
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Free` : '40 Coins');
+  document.getElementById('flaskSub').textContent = isVip ? 'VIP Free' : (coins >= 150 ? '150 Coins' : 'Video Ad');
   sendNative('setVip', { isVip });
+}
+
+function getLeagueMeta(tr) {
+  if (tr >= 1000) return { name: 'Grandmaster Alchemist', icon: '👑', next: null };
+  if (tr >= 500) return { name: 'Diamond Alchemist', icon: '💎', next: 1000 };
+  if (tr >= 200) return { name: 'Gold Alchemist', icon: '🥇', next: 500 };
+  if (tr >= 60) return { name: 'Silver Alchemist', icon: '🥈', next: 200 };
+  return { name: 'Bronze Alchemist', icon: '🏆', next: 60 };
+}
+function updateLeagueUI() {
+  localStorage.setItem('ws_trophies', String(trophies));
+  const lg = getLeagueMeta(trophies);
+  const el = document.getElementById('leaguePill');
+  if (el) el.textContent = `${lg.icon} ${lg.name} • ${trophies}${lg.next ? '/' + lg.next : ''} Trophies`;
+}
+function updateSkinsUI() {
+  localStorage.setItem('ws_skins', JSON.stringify(unlockedSkins));
+  localStorage.setItem('ws_skin', activeSkin);
+  const costs = { crystal: 0, gold: 1000, neon: 2500 };
+  ['crystal', 'gold', 'neon'].forEach(id => {
+    const el = document.getElementById('skinBtn_' + id);
+    if (!el) return;
+    if (activeSkin === id) el.textContent = 'Equipped';
+    else if (unlockedSkins.includes(id)) el.textContent = 'Equip';
+    else el.textContent = costs[id].toLocaleString() + ' Coins';
+  });
+}
+function buyOrEquipSkin(skinId, cost) {
+  if (unlockedSkins.includes(skinId)) {
+    activeSkin = skinId; updateSkinsUI(); toast('Flask Style Equipped!'); return;
+  }
+  if (coins < cost) return toast(`Need ${cost.toLocaleString()} Coins!`);
+  coins -= cost;
+  unlockedSkins.push(skinId);
+  activeSkin = skinId;
+  updateCoinsUI(); updateSkinsUI();
+  toast('New Flask Style Unlocked & Equipped!');
 }
 
 function toast(msg) {
@@ -768,6 +863,8 @@ function toast(msg) {
 function updateCoinsUI() {
   localStorage.setItem('ws_coins', String(coins));
   document.querySelectorAll('.coin-val').forEach(el => el.textContent = coins.toLocaleString());
+  const fs = document.getElementById('flaskSub');
+  if (fs && !isVip) fs.textContent = coins >= 150 ? '150 Coins' : 'Video Ad';
 }
 
 function getDifficultyMeta(lvl) {
@@ -843,18 +940,15 @@ function getFlaskRects() {
 }
 
 function tracePearFlask(c, cx, cy, sc = 1) {
-  // Faceted hexagonal crystal apothecary bottle matching the painterly screenshot
+  // Exact 3D curved pear-apothecary interior matching flask_glass.png
   c.beginPath();
-  c.moveTo(cx - 14 * sc, cy - 52 * sc);
-  c.lineTo(cx + 14 * sc, cy - 52 * sc);
-  c.lineTo(cx + 14 * sc, cy - 34 * sc);
-  c.lineTo(cx + 34 * sc, cy - 16 * sc);
-  c.lineTo(cx + 34 * sc, cy + 52 * sc);
-  c.lineTo(cx + 22 * sc, cy + 62 * sc);
-  c.lineTo(cx - 22 * sc, cy + 62 * sc);
-  c.lineTo(cx - 34 * sc, cy + 52 * sc);
-  c.lineTo(cx - 34 * sc, cy - 16 * sc);
-  c.lineTo(cx - 14 * sc, cy - 34 * sc);
+  c.moveTo(cx - 11 * sc, cy - 38 * sc);
+  c.lineTo(cx + 11 * sc, cy - 38 * sc);
+  c.lineTo(cx + 11 * sc, cy - 22 * sc);
+  c.bezierCurveTo(cx + 22 * sc, cy - 8 * sc, cx + 35 * sc, cy + 8 * sc, cx + 35 * sc, cy + 32 * sc);
+  c.bezierCurveTo(cx + 35 * sc, cy + 52 * sc, cx + 20 * sc, cy + 61 * sc, cx, cy + 61 * sc);
+  c.bezierCurveTo(cx - 20 * sc, cy + 61 * sc, cx - 35 * sc, cy + 52 * sc, cx - 35 * sc, cy + 32 * sc);
+  c.bezierCurveTo(cx - 35 * sc, cy + 8 * sc, cx - 22 * sc, cy - 8 * sc, cx - 11 * sc, cy - 22 * sc);
   c.closePath();
 }
 
@@ -891,16 +985,16 @@ function drawMergedLiquid(c, cx, cy, sc, layers, t, overrideTopDelta = 0, extraF
     curY = topY;
   });
   c.restore();
-  /* Animated bubbles inside filled liquid */
-  if (layers.length > 0) {
+  /* Stardust sparkles inside vivid liquid (NO milky gray fog!) */
+  if (layers.length > 0 || (extraFill && extraFill.units > 0)) {
     c.save();
     tracePearFlask(c, cx, cy, sc);
     c.clip();
-    for (let b = 0; b < 3; b++) {
-      const bx = cx + Math.sin(t * 1.7 + b * 2.1 + cx) * 18 * sc;
-      const by = cy + 56 * sc - (((t * 22 + b * 19 + cx) % (layers.length * 19)) * sc);
-      c.fillStyle = 'rgba(255,255,255,0.42)';
-      c.beginPath(); c.arc(bx, by, (2.2 - b * 0.4) * sc, 0, Math.PI * 2); c.fill();
+    for (let b = 0; b < 5; b++) {
+      const bx = cx + Math.sin(t * 1.6 + b * 1.9 + cx) * 19 * sc;
+      const by = cy + 54 * sc - (((t * 18 + b * 17 + cx) % (Math.max(1, layers.length) * 19)) * sc);
+      c.fillStyle = b % 2 === 0 ? 'rgba(255,255,255,0.75)' : 'rgba(253,224,71,0.75)';
+      c.beginPath(); c.arc(bx, by, (1.8 - (b % 3) * 0.3) * sc, 0, Math.PI * 2); c.fill();
     }
     c.restore();
   }
@@ -911,46 +1005,44 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   ctx.save(); ctx.translate(cx, cy); if (angle) ctx.rotate(angle); ctx.translate(-cx, -cy);
   if (isSelected || isHint) { ctx.shadowColor = isSelected ? '#fde047' : '#38bdf8'; ctx.shadowBlur = 24; }
 
-  // Subtle per-level themed glass backing behind liquid
+  // Soft drop shadow on wooden shelf
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + 63 * sc, 26 * sc, 5 * sc, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Translucent 3D crystal glass backing behind liquid
   const jStyle = JAR_STYLES[(currentLevel - 1) % JAR_STYLES.length];
   tracePearFlask(ctx, cx, cy, sc);
   ctx.fillStyle = jStyle.glassTint;
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  // Smooth Glowing Liquid inside the hexagonal crystal jar
+  // Smooth Jewel-Bright Liquid inside the crystal jar
   drawMergedLiquid(ctx, cx, cy, sc, layers, t, overrideTopDelta, extraFill);
 
-  // Faceted Crystal Apothecary Glass Highlights, Bevels & Engraved Gold Collar
-  tracePearFlask(ctx, cx, cy, sc);
-  ctx.strokeStyle = isHint ? '#fde047' : 'rgba(226, 232, 240, 0.88)';
-  ctx.lineWidth = isHint ? 3.0 : 2.0; ctx.stroke();
-
-  // Inner crystal vertical bevel lines & left specular shine
-  ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.2 * sc;
-  ctx.beginPath();
-  ctx.moveTo(cx - 14 * sc, cy - 34 * sc); ctx.lineTo(cx - 20 * sc, cy - 16 * sc); ctx.lineTo(cx - 20 * sc, cy + 61 * sc);
-  ctx.moveTo(cx + 14 * sc, cy - 34 * sc); ctx.lineTo(cx + 20 * sc, cy - 16 * sc); ctx.lineTo(cx + 20 * sc, cy + 61 * sc);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 2.4 * sc; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(cx - 28 * sc, cy - 10 * sc); ctx.lineTo(cx - 28 * sc, cy + 46 * sc); ctx.stroke();
-
-  // Crystal Lip & Engraved Antique Gold Collar
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
-  ctx.beginPath(); ctx.roundRect(cx - 18 * sc, cy - 58 * sc, 36 * sc, 7 * sc, 3.5 * sc); ctx.fill();
-  const goldG = ctx.createLinearGradient(cx - 16 * sc, cy - 49 * sc, cx + 16 * sc, cy - 49 * sc);
-  goldG.addColorStop(0, '#78350f'); goldG.addColorStop(0.5, '#fbbf24'); goldG.addColorStop(1, '#78350f');
-  ctx.fillStyle = goldG; ctx.beginPath(); ctx.roundRect(cx - 16 * sc, cy - 49 * sc, 32 * sc, 10 * sc, 2.5 * sc); ctx.fill();
-  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.1; ctx.stroke();
-  if (jStyle.rimColor) {
-    ctx.fillStyle = jStyle.rimColor;
-    ctx.beginPath(); ctx.arc(cx, cy - 44 * sc, 2.8 * sc, 0, Math.PI * 2); ctx.fill();
+  // Composite REAL 3D painted crystal glass sprite OVER the vivid liquid!
+  if (flaskSpriteReady) {
+    ctx.drawImage(flaskSprite, cx - 44 * sc, cy - 68 * sc, 88 * sc, 138 * sc);
+    if (jStyle.rimColor) {
+      ctx.fillStyle = jStyle.rimColor;
+      ctx.beginPath(); ctx.arc(cx, cy - 49 * sc, 3.0 * sc, 0, Math.PI * 2); ctx.fill();
+    }
+  } else {
+    tracePearFlask(ctx, cx, cy, sc);
+    ctx.strokeStyle = isHint ? '#fde047' : 'rgba(224,242,254,0.75)';
+    ctx.lineWidth = 1.6; ctx.stroke();
   }
-
+  if (activeSkin === 'gold') {
+    tracePearFlask(ctx, cx, cy, sc);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 2.4; ctx.stroke();
+  } else if (activeSkin === 'neon') {
+    tracePearFlask(ctx, cx, cy, sc);
+    ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12;
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.9)'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
   if (isHint) {
     tracePearFlask(ctx, cx, cy, sc);
-    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.8; ctx.stroke();
   }
 
   if (isCompleted(layers) && !extraFill && overrideTopDelta === 0) {
@@ -1110,8 +1202,14 @@ function checkWin() {
       highestUnlocked = Math.min(10000, currentLevel + 1);
       localStorage.setItem('ws_unlocked', String(highestUnlocked));
     }
+    const prevLeague = getLeagueMeta(trophies).name;
+    const trophyGain = currentLevel > 100 ? 25 : 15;
+    trophies += trophyGain;
+    updateLeagueUI();
+    const newLeague = getLeagueMeta(trophies);
+    const rankMsg = newLeague.name !== prevLeague ? `<br><strong style="color:#fde047;">🎉 Rank Up: ${newLeague.icon} ${newLeague.name}!</strong>` : '';
     animateCoinsToHUD(50);
-    document.getElementById('winDesc').innerHTML = `Level ${currentLevel} Complete! Earned <strong>+50 Gold Coins</strong>.`;
+    document.getElementById('winDesc').innerHTML = `Level ${currentLevel} Complete! Earned <strong>+50 Gold Coins</strong> &amp; <strong>+${trophyGain} Trophies</strong>.${rankMsg}`;
     const btn2x = document.querySelector('#winModal button[onclick*="2x"]');
     if (btn2x) btn2x.style.display = 'flex';
     setTimeout(() => document.getElementById('winModal').classList.add('open'), 650);
@@ -1120,16 +1218,23 @@ function checkWin() {
 
 function undoMove() {
   if (pourAnim || !history.length) return toast('Nothing to undo!');
-  if (!isVip && undosLeft <= 0) return showPage('vipPage');
+  if (!isVip && undosLeft <= 0) {
+    if (coins >= 40) { coins -= 40; updateCoinsUI(); toast('-40 Coins for Undo'); }
+    else return toast('Need 40 Coins for Undo!');
+  } else if (!isVip) {
+    undosLeft--;
+  }
   flasks = JSON.parse(history.pop());
-  if (!isVip) undosLeft--;
-  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : `${undosLeft} Free`;
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Free` : '40 Coins');
   selected = null;
 }
 
 function addExtraFlask() {
   if (pourAnim || extraUsed) return toast('Extra flask already added!');
   if (isVip) { extraUsed = true; flasks.push([]); toast('VIP Free +1 Flask Added!'); return; }
+  if (coins >= 150) {
+    coins -= 150; extraUsed = true; flasks.push([]); updateCoinsUI(); toast('-150 Coins • +1 Extra Flask Added!'); return;
+  }
   watchRewardAd('flask');
 }
 
@@ -1216,6 +1321,9 @@ function renderLevelRange(startLvl) {
 loadLevel(currentLevel);
 renderLevelRange(1);
 updateCoinsUI();
+updateLeagueUI();
+updateSkinsUI();
+updateSoundUI();
 applyVipState();
 requestAnimationFrame(renderLoop);
 </script>
