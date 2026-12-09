@@ -983,10 +983,12 @@ function renderLoop(ts) {
         const lipX = fx + dir * 44 * sRect.sc, lipY = fy - 22 * sRect.sc, dstMouthX = dRect.cx, dstMouthY = dRect.cy - 56 * dRect.sc;
         const dstSurfY = dRect.cy + 62 * dRect.sc - (flasks[pourAnim.dst].length + pourP * pourAnim.count) * 22.5 * dRect.sc;
         const p = PALETTE[pourAnim.color];
-        ctx.save(); ctx.strokeStyle = p.mid; ctx.shadowColor = p.glow; ctx.shadowBlur = 14; ctx.lineWidth = 7 * (1 - k * 0.25); ctx.lineCap = 'round';
+        ctx.save(); ctx.strokeStyle = p.mid; ctx.shadowColor = '#fde047'; ctx.shadowBlur = 18; ctx.lineWidth = 8.5 * (1 - k * 0.2); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(dstMouthX, lipY + 6, dstMouthX, dstMouthY + 12); ctx.lineTo(dstMouthX, dstSurfY); ctx.stroke();
-        ctx.strokeStyle = p.top; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(dstMouthX, lipY + 6, dstMouthX, dstSurfY); ctx.stroke(); ctx.restore();
-        if (Math.random() < 0.55) particles.push({ x: dstMouthX, y: dstSurfY, vx: (Math.random() - 0.5) * 2.4, vy: -1 - Math.random() * 2, life: 1, col: Math.random() > 0.4 ? p.top : '#fde047', r: 2.5 });
+        ctx.strokeStyle = p.top; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(dstMouthX, lipY + 6, dstMouthX, dstSurfY); ctx.stroke();
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(lipX - 2, lipY); ctx.quadraticCurveTo(dstMouthX + 3, lipY + 8, dstMouthX, dstSurfY); ctx.stroke();
+        ctx.restore();
+        if (Math.random() < 0.72) particles.push({ x: dstMouthX + (Math.random() - 0.5) * 14, y: dstSurfY, vx: (Math.random() - 0.5) * 3.0, vy: -1.2 - Math.random() * 2.4, life: 1, col: Math.random() > 0.35 ? '#fde047' : p.top, r: 2.8 });
       } else if (elapsed < 980) {
         const ease = 1 - Math.pow(1 - (elapsed - 760) / 220, 3); pourAnim.pourP = 1;
         fx = hoverX + (sRect.cx - hoverX) * ease; fy = hoverY + (sRect.cy - hoverY) * ease; angle = dir * 0.98 * (1 - ease); drainP = 1;
