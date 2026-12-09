@@ -15,9 +15,19 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("watersort-release.jks")
+            storePassword = System.getenv("WS_STORE_PASS") ?: "WaterSort2026!"
+            keyAlias = System.getenv("WS_KEY_ALIAS") ?: "watersort_key"
+            keyPassword = System.getenv("WS_KEY_PASS") ?: "WaterSort2026!"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
