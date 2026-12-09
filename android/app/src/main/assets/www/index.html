@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Water Sort Puzzle: Alchemist Lab</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  body {
+    background: #061217;
+    font-family: "Georgia", "Palatino", serif;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #fff;
+  }
+  .phone-frame {
+    width: 100%; max-width: 420px; height: 100vh; max-height: 850px;
+    position: relative; overflow: hidden;
+    background: #0b242d url('lab_bg.jpg') center/cover no-repeat;
+    box-shadow: 0 25px 75px rgba(0,0,0,0.85);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  @media (min-width: 500px) {
+    .phone-frame { border-radius: 38px; border: 4px solid #6b4423; height: min(850px, 96vh); }
+  }
+  .vignette {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 42%, rgba(10,38,48,0.08), rgba(4,14,20,0.58));
+  }
+
+  .page {
+    position: relative; z-index: 4; flex: 1;
+    display: none; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .page.active { display: flex; }
+
+  /* Shared Top HUD */
+  .top-hud {
+    padding: 12px 14px 4px;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .wood-circle-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fbbf24, #b45309 70%, #78350f);
+    border: 2.5px solid #fde68a;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45);
+    color: #fffbeb; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wood-circle-btn svg { width: 20px; height: 20px; }
+  .crest-wrap { display: flex; flex-direction: column; align-items: center; }
+  .crest-banner {
+    background: linear-gradient(180deg, #6d411c, #44260e);
+    border: 2px solid #f59e0b; border-radius: 13px; padding: 5px 16px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.6), inset 0 1px 2px rgba(253,224,71,0.35);
+    text-align: center;
+  }
+  .crest-banner h1 { font-size: 12.5px; line-height: 1.15; color: #fef3c7; font-weight: 800; text-shadow: 0 2px 3px #000; }
+  .level-plaque {
+    margin-top: 4px;
+    background: linear-gradient(180deg, #991b1b, #5c1010);
+    border: 2px solid #fbbf24; border-radius: 11px; padding: 2px 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 17px; font-weight: 900; color: #fde68a; text-shadow: 0 2px 3px #000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+  }
+  .diff-tag {
+    margin-top: 3px; font-family: sans-serif; font-size: 10px; font-weight: 800;
+    padding: 2px 9px; border-radius: 999px; background: rgba(15,23,42,0.82); color: #67e8f9;
+    border: 1px solid rgba(103,232,249,0.4);
+  }
+  .coin-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(180deg, #523013, #2b1606);
+    border: 2px solid #fbbf24; border-radius: 24px; padding: 4px 10px 4px 5px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 900; font-size: 13px; color: #fef3c7; cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.55);
+  }
+  .coin-gem {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309);
+    border: 1.5px solid #fffbeb; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* HOME PAGE */
+  .home-hero {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px 20px; text-align: center; gap: 11px;
+  }
+  .icon-medallion {
+    position: relative; width: 148px; height: 148px; border-radius: 34px;
+    padding: 4px;
+    background: linear-gradient(145deg, #fde68a, #b45309, #fde68a);
+    box-shadow: 0 14px 38px rgba(0,0,0,0.75), 0 0 34px rgba(251,191,36,0.38);
+    animation: floatSlow 3.2s ease-in-out infinite alternate;
+  }
+  .icon-medallion img {
+    width: 100%; height: 100%; border-radius: 30px; object-fit: cover; display: block;
+  }
+  .ribbon-badge {
+    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+    border: 2px solid #fde68a; border-radius: 999px;
+    padding: 3px 14px; white-space: nowrap;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 10.5px; font-weight: 900; color: #fef08a; letter-spacing: 0.4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65);
+  }
+  @keyframes floatSlow { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+  .home-title {
+    margin-top: 6px;
+    font-size: 27px; font-weight: 900; color: #fef3c7;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.92); line-height: 1.12;
+  }
+  .home-sub {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px; color: #cbd5e1; max-width: 280px; line-height: 1.35;
+  }
+  .play-big-btn {
+    width: 100%; max-width: 292px; padding: 15px 18px; border-radius: 18px;
+    border: 3px solid #fde68a;
+    background: linear-gradient(180deg, #34d399 0%, #10b981 42%, #047857 100%);
+    color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 19px; font-weight: 900; letter-spacing: 0.6px; cursor: pointer;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.65);
+    box-shadow: 0 10px 28px rgba(4,120,87,0.7), inset 0 3px 5px rgba(255,255,255,0.55), inset 0 -4px 8px rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform 0.12s;
+  }
+  .play-big-btn:active { transform: scale(0.97); }
+  .home-quick-row {
+    width: 100%; max-width: 292px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .quick-pill {
+    background: linear-gradient(180deg, #1b4d5e 0%, #0d2b36 100%);
+    border: 2.5px solid #fbbf24; border-radius: 15px; padding: 10px 8px;
+    color: #fef3c7; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 11.5px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.22), inset 0 -3px 6px rgba(0,0,0,0.4);
+  }
+  .quick-pill svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* Bottom Game Navigation Dock (Vector Icons) */
+  .game-nav-dock {
+    margin: 0 12px 6px;
+    background: linear-gradient(180deg, rgba(22,58,72,0.95), rgba(8,24,32,0.98));
+    border: 2px solid #d97706; border-radius: 16px;
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.65);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .nav-item {
+    border: none; background: transparent; color: #94a3b8;
+    padding: 5px 2px; border-radius: 12px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10px; font-weight: 800;
+  }
+  .nav-item svg { width: 19px; height: 19px; }
+  .nav-item.active {
+    background: linear-gradient(180deg, #f59e0b, #b45309);
+    color: #fffbeb; box-shadow: inset 0 1px 2px rgba(255,255,255,0.4);
+  }
+
+  /* GAMEPLAY */
+  #gameCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: pointer; }
+  .play-overlay {
+    position: relative; z-index: 5; flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
+  }
+  .play-overlay .top-hud, .play-overlay .bottom-dock { pointer-events: auto; }
+
+  .bottom-dock { padding: 4px 12px 6px; }
+  .boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 6px; }
+  .ornate-btn {
+    border-radius: 16px; border: 2.5px solid #fde68a; padding: 9px 6px 8px;
+    color: #fff; cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.75), inset 0 3px 4px rgba(255,255,255,0.48), inset 0 -4px 8px rgba(0,0,0,0.42);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    position: relative;
+  }
+  .ornate-btn:active { transform: scale(0.95); }
+  .ornate-btn svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
+  .ornate-btn .b-lbl { font-size: 13px; font-weight: 900; text-shadow: 0 1px 3px rgba(0,0,0,0.75); }
+  .ornate-btn .b-sub { font-size: 9.5px; font-weight: 800; background: rgba(0,0,0,0.36); border: 1px solid rgba(253,230,138,0.35); padding: 1px 8px; border-radius: 99px; color: #fef08a; }
+  .btn-undo { background: linear-gradient(180deg, #f87171 0%, #dc2626 48%, #991b1b 100%); }
+  .btn-flask { background: linear-gradient(180deg, #34d399 0%, #10b981 48%, #047857 100%); }
+  .btn-hint { background: linear-gradient(180deg, #60a5fa 0%, #2563eb 48%, #1e40af 100%); }
+
+  /* AdMob Footer Banner */
+  .admob-strip {
+    margin: 0 12px 8px; height: 44px; border-radius: 12px;
+    background: rgba(8, 22, 29, 0.94); border: 1px solid rgba(251, 191, 36, 0.4);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px; color: #cbd5e1;
+  }
+  .ad-badge { background: #334155; color: #fde047; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+
+  /* SCROLLABLE PAGES */
+  .scroll-body {
+    flex: 1; overflow-y: auto; padding: 6px 14px 10px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .section-card {
+    background: rgba(9, 32, 41, 0.92);
+    border: 2px solid #f59e0b; border-radius: 18px; padding: 13px; margin-bottom: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.55);
+  }
+  .section-card h2 { color: #fde68a; font-size: 16px; margin-bottom: 4px; font-family: "Georgia", serif; }
+  .section-card p { color: #cbd5e1; font-size: 11.5px; line-height: 1.4; margin-bottom: 9px; }
+  .tier-btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tier-btn {
+    border: 1.5px solid #fbbf24; border-radius: 12px; padding: 8px; cursor: pointer;
+    background: rgba(255,255,255,0.08); color: #fff; text-align: left; font-size: 11px; font-weight: 800;
+  }
+  .tier-btn span { display: block; color: #67e8f9; font-size: 9.5px; font-weight: 600; margin-top: 2px; }
+  .lvl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .lvl-cell {
+    aspect-ratio: 1; border-radius: 11px; border: 1.5px solid #fbbf24;
+    background: linear-gradient(180deg, #1d5d6e, #0d323e); color: #fef3c7;
+    font-weight: 900; font-size: 11.5px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .lvl-cell.hard { border-color: #f43f5e; background: linear-gradient(180deg, #7f1d1d, #450a0a); }
+  .lvl-cell small { font-size: 8px; opacity: 0.85; }
+
+  .plan-row {
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(251,191,36,0.5);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; cursor: pointer; text-align: left;
+  }
+  .plan-row.best { background: rgba(251,191,36,0.18); border-color: #fde047; }
+  .plan-row strong { display: block; color: #fff; font-size: 13px; }
+  .plan-row small { color: #cbd5e1; font-size: 10.5px; }
+  .plan-price { background: linear-gradient(180deg, #fde047, #d97706); color: #1c1917; font-weight: 900; padding: 6px 11px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+
+  /* Modals */
+  .modal-bg {
+    position: absolute; inset: 0; z-index: 30;
+    background: rgba(4, 12, 18, 0.86); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: 100%; background: linear-gradient(180deg, #164454, #092029);
+    border: 3px solid #fbbf24; border-radius: 24px; padding: 20px;
+    box-shadow: 0 20px 55px rgba(0,0,0,0.85); text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .modal-card h2 { color: #fde68a; font-size: 21px; margin-bottom: 6px; font-family: "Georgia", serif; }
+  .modal-card p { color: #cbd5e1; font-size: 12.5px; margin-bottom: 14px; line-height: 1.45; }
+  .cta-btn {
+    width: 100%; padding: 12px; border-radius: 14px; border: 2px solid #fde68a;
+    background: linear-gradient(180deg, #22c55e, #15803d); color: #fff;
+    font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 6px;
+  }
+  .toast {
+    position: absolute; top: 96px; left: 50%; transform: translateX(-50%); z-index: 40;
+    background: rgba(15, 23, 42, 0.95); border: 1.5px solid #fbbf24;
+    color: #fde68a; padding: 7px 16px; border-radius: 999px; font-family: sans-serif;
+    font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phone">
+  <div class="vignette"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- PAGE 1: HOME PAGE -->
+  <div class="page active" id="homePage">
+    <div class="top-hud">
+      <button class="wood-circle-btn" onclick="showPage('vipPage')" title="Settings & VIP">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+      </button>
+      <div class="crest-wrap">
+        <div class="crest-banner"><h1>Water Sort Puzzle</h1></div>
+      </div>
+      <div class="coin-badge" onclick="showPage('shopPage')">
+        <div class="coin-gem"><svg viewBox="0 0 24 24" width="13" height="13" fill="#78350f"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg></div>
+        <span class="coin-val">1,250</span>
+      </div>
+    </div>
+
+    <div class="home-hero">
+      <div class="icon-medallion">
+        <img src="app_icon.jpg" alt="Water Sort Puzzle Alchemist Lab" />
+        <div class="ribbon-badge">10,000+ LEVELS</div>
+      </div>
+      <div class="home-title">Alchemist Lab</div>
+      <div class="home-sub">Levels 1–10 Easy Warm-Up • Scale to 10,000 Master Color Puzzles</div>
+
+      <button class="play-big-btn" id="homePlayBtn" onclick="startFromHome()">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>
+        PLAY LEVEL 1
+      </button>
+
+      <div class="home-quick-row">
+        <button class="quick-pill" onclick="watchRewardAd('bundle')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10,9 16,12 10,15" fill="#fde047" stroke="none"/></svg>
+          <span>+300 Video Coins</span>
+        </button>
+        <button class="quick-pill" onclick="showPage('vipPage')">
+          <svg viewBox="0 0 24 24" fill="#fde047"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+          <span>Lifetime $9.99</span>
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="game-nav-dock">
+        <button class="nav-item active" onclick="showPage('homePage')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Lab</span>
+        </button>
+        <button class="nav-item" onclick="showPage('levelsPage')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          <span>10k Levels</span>
+        </button>
+        <button class="nav-item" onclick="showPage('shopPage')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg>
+          <span>Coins / Ads</span>
+        </button>
+        <button class="nav-item" onclick="showPage('vipPage')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+          <span>VIP $9.99</span>
+        </button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">No Ads $9.99</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: GAMEPLAY PAGE -->
+  <div class="page" id="playPage">
+    <canvas id="gameCanvas"></canvas>
+    <div class="play-overlay">
+      <div class="top-hud">
+        <button class="wood-circle-btn" onclick="showPage('homePage')" title="Back to Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="crest-wrap">
+          <div class="crest-banner"><h1>Water Sort Puzzle</h1></div>
+          <div class="level-plaque" id="lvlBadge">Level 1</div>
+          <div class="diff-tag" id="diffTag">Easy Warm-Up (3 Colors)</div>
+        </div>
+        <div class="coin-badge" onclick="showPage('shopPage')">
+          <div class="coin-gem"><svg viewBox="0 0 24 24" width="13" height="13" fill="#78350f"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg></div>
+          <span class="coin-val">1,250</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="bottom-dock">
+          <div class="boosters">
+            <button class="ornate-btn btn-undo" onclick="undoMove()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              <span class="b-lbl">Undo</span>
+              <span class="b-sub" id="undoSub">5 Free</span>
+            </button>
+            <button class="ornate-btn btn-flask" onclick="addExtraFlask()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-4.5 7.5A3 3 0 0 0 8 20h8a3 3 0 0 0 2.5-4.5L14 8V3"/><path d="M12 12v4M10 14h4"/></svg>
+              <span class="b-lbl">+1 Flask</span>
+              <span class="b-sub" id="flaskSub">Video Ad</span>
+            </button>
+            <button class="ornate-btn btn-hint" onclick="showHint()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg>
+              <span class="b-lbl">Hint</span>
+              <span class="b-sub">50 Coins</span>
+            </button>
+          </div>
+        </div>
+        <div class="admob-strip">
+          <span><span class="ad-badge">AdMob</span>Footer Banner (Zero Mid-Level Popups)</span>
+          <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP $9.99</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 10,000 LEVELS MAP PAGE -->
+  <div class="page" id="levelsPage">
+    <div class="top-hud">
+      <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="crest-wrap"><div class="crest-banner"><h1>10,000 Level Map</h1></div></div>
+      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="section-card">
+        <h2>Difficulty Progression (1 – 10,000)</h2>
+        <p>Levels 1–10 are Easy Warm-Up. Levels 11–10,000 scale up to 10 Colors &amp; Mystery (?) Layers!</p>
+        <div class="tier-btn-row">
+          <button class="tier-btn" onclick="renderLevelRange(1)">Levels 1–10<span>Easy Warm-Up (3–4 Colors)</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(11)">Levels 11–100<span>Medium (5–7 Colors)</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(101)">Levels 101–1,000<span>Hard + Mystery ? Layers</span></button>
+          <button class="tier-btn" onclick="renderLevelRange(5001)">Levels 1,001–10,000<span>Extreme Master (9–10 Colors)</span></button>
+        </div>
+        <div class="lvl-grid" id="lvlGrid"></div>
+      </div>
+    </div>
+    <div>
+      <div class="game-nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
+        <button class="nav-item active" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+      </div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">No Ads $9.99</span></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: COINS & VIDEO ADS SHOP PAGE -->
+  <div class="page" id="shopPage">
+    <div class="top-hud">
+      <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="crest-wrap"><div class="crest-banner"><h1>Coins &amp; Video Ads</h1></div></div>
+      <div class="coin-badge"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="section-card">
+        <h2>Free Coins (Rewarded Video Ads)</h2>
+        <p>Watch short rewarded video ads to earn free coins, hints, and extra flasks anytime.</p>
+        <div class="plan-row best" onclick="watchRewardAd('coins')">
+          <div><strong>Watch Video Ad → +150 Coins</strong><small>Instant Coin Reward (AdMob Rewarded)</small></div>
+          <div class="plan-price">FREE AD</div>
+        </div>
+        <div class="plan-row" onclick="watchRewardAd('bundle')">
+          <div><strong>Daily Video Chest → +300 Coins</strong><small>Bonus Daily Rewarded Ad</small></div>
+          <div class="plan-price">+300 AD</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h2>Coin Packs (StoreKit 2 / Play Billing)</h2>
+        <div class="plan-row" onclick="buyCoins(1000)">
+          <div><strong>Pouch of 1,000 Gold Coins</strong><small>20 Hints or Booster Uses</small></div>
+          <div class="plan-price">$1.99</div>
+        </div>
+        <div class="plan-row" onclick="buyCoins(5000)">
+          <div><strong>Alchemist Chest (5,000 Coins)</strong><small>Best Value Coin Chest</small></div>
+          <div class="plan-price">$4.99</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="game-nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
+        <button class="nav-item active" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+      </div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP $9.99</span></div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: VIP $9.99 & SKINS PAGE -->
+  <div class="page" id="vipPage">
+    <div class="top-hud">
+      <button class="wood-circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="crest-wrap"><div class="crest-banner"><h1>Alchemist VIP &amp; Skins</h1></div></div>
+      <div class="coin-badge" onclick="showPage('shopPage')"><div class="coin-gem">✦</div><span class="coin-val">1,250</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="section-card">
+        <h2>Alchemist VIP Pass (Zero Ads)</h2>
+        <p>Remove all Banner &amp; Interstitial ads, get Unlimited Undos, +1 Free Flask per level &amp; all Flask Skins.</p>
+        <div class="plan-row best" onclick="activateVip('watersort_vip_lifetime')">
+          <div><strong>Lifetime VIP Unlock ($10)</strong><small>Pay Once • Forever Ad-Free + All Skins &amp; Boosters</small></div>
+          <div class="plan-price">$9.99</div>
+        </div>
+        <div class="plan-row" onclick="activateVip('watersort_vip_monthly')">
+          <div><strong>Monthly Alchemist VIP</strong><small>Ad-Free + Daily 250 Coins + Unlimited Undos</small></div>
+          <div class="plan-price">$4.99 / mo</div>
+        </div>
+        <div class="plan-row" onclick="activateVip('watersort_vip_weekly')">
+          <div><strong>Weekly Alchemist VIP</strong><small>Full VIP Access for 7 Days</small></div>
+          <div class="plan-price">$2.99 / wk</div>
+        </div>
+        <button class="cta-btn" style="background:rgba(255,255,255,0.12);border-color:#94a3b8;font-size:12px;padding:9px;" onclick="restorePurchases()">Restore Previous Purchases</button>
+      </div>
+      <div class="section-card">
+        <h2>Unlockable Flask Skins</h2>
+        <div class="plan-row" onclick="toast('Crystal Lab Flasks Active!')"><div><strong>1. Crystal Lab Flasks</strong><small>Unlocked by Default</small></div><div class="plan-price">Active</div></div>
+        <div class="plan-row" onclick="toast('Unlock at Level 25 or VIP!')"><div><strong>2. Starlight Potion Bottles</strong><small>Glowing Rune Neck + Nebula Glass</small></div><div class="plan-price">VIP / Lv 25</div></div>
+        <div class="plan-row" onclick="toast('Unlock at Level 100 or VIP!')"><div><strong>3. Dragonfire Gold Flasks</strong><small>Royal Gold Crest + Ember Sparkles</small></div><div class="plan-price">VIP / Lv 100</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="game-nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
+        <button class="nav-item active" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+      </div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (Hidden for VIP)</span><span style="color:#fde047;font-weight:800;" onclick="activateVip('Lifetime VIP ($9.99)')">Unlock $9.99</span></div>
+    </div>
+  </div>
+
+  <!-- Level Complete Modal -->
+  <div class="modal-bg" id="winModal">
+    <div class="modal-card">
+      <h2>Elixir Brewed!</h2>
+      <p id="winDesc">Level Complete! Earned <strong>+50 Gold Coins</strong>.</p>
+      <button class="cta-btn" style="background:linear-gradient(180deg,#f59e0b,#b45309);margin-bottom:8px;" onclick="watchRewardAd('2x')">Watch Video Ad for 2× Coins (+100)</button>
+      <button class="cta-btn" onclick="nextLevel()">Next Level →</button>
+    </div>
+  </div>
+
+  <!-- Simulated Rewarded Video Ad Modal -->
+  <div class="modal-bg" id="adSimModal">
+    <div class="modal-card">
+      <h2>AdMob Rewarded Video</h2>
+      <p id="adSimMsg">Playing 5s Rewarded Video Ad... Reward unlocks automatically!</p>
+      <button class="cta-btn" onclick="finishRewardAd()">Collect Reward Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PALETTE = {
+  coral:   { top: '#fda4af', mid: '#fb7185', bot: '#be123c', glow: '#fb7185' },
+  mint:    { top: '#6ee7b7', mid: '#34d399', bot: '#047857', glow: '#34d399' },
+  violet:  { top: '#e9d5ff', mid: '#a855f7', bot: '#6b21a8', glow: '#c084fc' },
+  gold:    { top: '#fef08a', mid: '#f59e0b', bot: '#b45309', glow: '#fde047' },
+  sky:     { top: '#7dd3fc', mid: '#38bdf8', bot: '#0369a1', glow: '#38bdf8' },
+  amber:   { top: '#fed7aa', mid: '#fb923c', bot: '#c2410c', glow: '#fb923c' },
+  emerald: { top: '#86efac', mid: '#22c55e', bot: '#166534', glow: '#4ade80' },
+  magenta: { top: '#f9a8d4', mid: '#ec4899', bot: '#9d174d', glow: '#f472b6' },
+  cyan:    { top: '#a5f3fc', mid: '#06b6d4', bot: '#155e75', glow: '#22d3ee' },
+  indigo:  { top: '#a5b4fc', mid: '#6366f1', bot: '#3730a3', glow: '#818cf8' },
+};
+const CKEYS = Object.keys(PALETTE);
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let CW = 420, CH = 850, DPR = 1;
+
+const labBgImg = new Image();
+let labBgReady = false;
+labBgImg.onload = () => { labBgReady = true; };
+labBgImg.src = 'lab_bg.jpg';
+
+function resizeCanvas() {
+  const page = document.getElementById('playPage');
+  const rect = page.getBoundingClientRect();
+  if (rect.width > 0) {
+    CW = rect.width; CH = rect.height;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = CW * DPR; canvas.height = CH * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+}
+window.addEventListener('resize', resizeCanvas);
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playGlassTap(pitch = 880) {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(pitch, now);
+    o.frequency.exponentialRampToValueAtTime(pitch * 1.18, now + 0.06);
+    g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.15);
+  } catch(e){}
+}
+function playWaterPourSound(durationMs = 540) {
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime, dur = durationMs / 1000;
+    const bufSize = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufSize; i++) { last = (last + 0.06 * (Math.random() * 2 - 1)) / 1.06; data[i] = last * 3.2; }
+    const noise = audioCtx.createBufferSource(); noise.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass'; filter.frequency.setValueAtTime(650, now);
+    filter.frequency.exponentialRampToValueAtTime(1450, now + dur); filter.Q.value = 2.4;
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.001, now); nGain.gain.linearRampToValueAtTime(0.24, now + 0.08);
+    nGain.gain.exponentialRampToValueAtTime(0.01, now + dur);
+    noise.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination); noise.start(now);
+    for (let k = 0; k < 6; k++) {
+      const t = now + 0.05 + (k * (dur - 0.1) / 6);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      const base = 340 + k * 75 + Math.random() * 45;
+      o.type = 'sine'; o.frequency.setValueAtTime(base, t);
+      o.frequency.exponentialRampToValueAtTime(base * 1.55, t + 0.065);
+      g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.08);
+    }
+  } catch(e){}
+}
+function playCompleteChime() {
+  try {
+    ensureAudio();
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const t = audioCtx.currentTime + i * 0.07, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.3);
+    });
+  } catch(e){}
+}
+
+let currentLevel = parseInt(localStorage.getItem('ws_level') || '1', 10);
+let coins = parseInt(localStorage.getItem('ws_coins') || '1250', 10);
+let isVip = localStorage.getItem('ws_vip') === '1';
+let flasks = [], history = [], selected = null, undosLeft = 5, extraUsed = false, hintPair = null, particles = [], pourAnim = null, pendingAdReward = null;
+
+function isNativeApp() {
+  return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.alchemistBridge) || !!window.AndroidBridge;
+}
+function sendNative(action, payload = {}) {
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.alchemistBridge) {
+      window.webkit.messageHandlers.alchemistBridge.postMessage({ action, ...payload });
+      return true;
+    }
+    if (window.AndroidBridge && window.AndroidBridge.postMessage) {
+      window.AndroidBridge.postMessage(JSON.stringify({ action, ...payload }));
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+window.onAdRewardGranted = function(kind) {
+  pendingAdReward = kind || pendingAdReward;
+  finishRewardAd();
+};
+window.onNativeVipChanged = function(active) {
+  isVip = !!active;
+  localStorage.setItem('ws_vip', isVip ? '1' : '0');
+  applyVipState();
+};
+window.onNativeCoinsGranted = function(amount) {
+  coins += parseInt(amount || 0, 10);
+  updateCoinsUI();
+  toast(`+${amount} Coins Added!`);
+};
+function applyVipState() {
+  document.querySelectorAll('.admob-strip').forEach(el => {
+    if (isVip) el.style.display = 'none';
+    else if (isNativeApp()) { el.style.background = 'transparent'; el.style.borderColor = 'transparent'; el.innerHTML = ''; el.style.height = '54px'; }
+  });
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : `${undosLeft} Free`;
+  document.getElementById('flaskSub').textContent = isVip ? 'VIP Free' : 'Video Ad';
+  sendNative('setVip', { isVip });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+function updateCoinsUI() {
+  localStorage.setItem('ws_coins', String(coins));
+  document.querySelectorAll('.coin-val').forEach(el => el.textContent = coins.toLocaleString());
+}
+
+function getDifficultyMeta(lvl) {
+  if (lvl <= 10) return { label: `Easy Warm-Up (${lvl <= 4 ? 3 : 4} Colors)`, colors: lvl <= 4 ? 3 : 4 };
+  if (lvl <= 100) { const c = Math.min(7, 5 + Math.floor((lvl - 11) / 30)); return { label: `Medium (${c} Colors)`, colors: c }; }
+  if (lvl <= 1000) { const c = Math.min(9, 7 + Math.floor((lvl - 101) / 300)); return { label: `Hard + ? Hidden Layers (${c} Colors)`, colors: c }; }
+  const c = Math.min(10, 9 + (lvl % 2));
+  return { label: `Extreme Master (${c} Colors + ?)`, colors: c };
+}
+
+function generateLevel(lvl) {
+  const meta = getDifficultyMeta(lvl), n = meta.colors, pool = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) pool.push(CKEYS[i]);
+  let s = (lvl * 9301 + 49297) % 233280;
+  for (let i = pool.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; [pool[i], pool[s % (i + 1)]] = [pool[s % (i + 1)], pool[i]]; }
+  const arr = [];
+  for (let i = 0; i < n; i++) arr.push(pool.slice(i * 4, i * 4 + 4));
+  arr.push([], []);
+  return { arr, meta };
+}
+
+function loadLevel(lvl) {
+  currentLevel = Math.max(1, Math.min(10000, lvl));
+  localStorage.setItem('ws_level', String(currentLevel));
+  const { arr, meta } = generateLevel(currentLevel);
+  flasks = arr; history = []; selected = null; extraUsed = false; hintPair = null; pourAnim = null;
+  document.getElementById('lvlBadge').textContent = `Level ${currentLevel}`;
+  document.getElementById('diffTag').textContent = meta.label;
+  document.getElementById('homePlayBtn').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg> PLAY LEVEL ${currentLevel}`;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'playPage') setTimeout(resizeCanvas, 20);
+}
+function startFromHome() { showPage('playPage'); resizeCanvas(); }
+
+function isCompleted(f) { return f.length === 4 && f.every(c => c === f[0]); }
+function canPour(src, dst) {
+  if (src === dst || flasks[src].length === 0 || flasks[dst].length >= 4) return false;
+  if (flasks[dst].length === 0) return true;
+  return flasks[src][flasks[src].length - 1] === flasks[dst][flasks[dst].length - 1];
+}
+
+function getFlaskRects() {
+  const n = flasks.length, topCount = Math.ceil(n / 2), botCount = n - topCount;
+  const rows = [{ count: topCount, start: 0, y: CH * 0.40 }, { count: botCount, start: topCount, y: CH * 0.66 }];
+  const rects = new Array(n);
+  rows.forEach(r => {
+    const slotW = Math.min(82, (CW - 26) / Math.max(4, r.count)), totalW = r.count * slotW, x0 = (CW - totalW) / 2;
+    const sc = r.count >= 6 ? 0.78 : (r.count === 5 ? 0.88 : 1);
+    for (let i = 0; i < r.count; i++) rects[r.start + i] = { cx: x0 + i * slotW + slotW / 2, cy: r.y, sc };
+  });
+  return rects;
+}
+
+function tracePearFlask(c, cx, cy, sc = 1) {
+  // Faceted 3D Crystal Apothecary Jar silhouette (just like the app icon!)
+  c.beginPath();
+  c.moveTo(cx - 13 * sc, cy - 58 * sc);
+  c.lineTo(cx + 13 * sc, cy - 58 * sc);
+  c.lineTo(cx + 13 * sc, cy - 34 * sc);
+  c.lineTo(cx + 35 * sc, cy - 12 * sc);
+  c.lineTo(cx + 38 * sc, cy + 36 * sc);
+  c.lineTo(cx + 22 * sc, cy + 65 * sc);
+  c.lineTo(cx - 22 * sc, cy + 65 * sc);
+  c.lineTo(cx - 38 * sc, cy + 36 * sc);
+  c.lineTo(cx - 35 * sc, cy - 12 * sc);
+  c.lineTo(cx - 13 * sc, cy - 34 * sc);
+  c.closePath();
+}
+
+function drawMergedLiquid(c, cx, cy, sc, layers, t, overrideTopDelta = 0, extraFill = null) {
+  const runs = [];
+  layers.forEach(col => { if (runs.length && runs[runs.length - 1].col === col) runs[runs.length - 1].units += 1; else runs.push({ col, units: 1 }); });
+  if (extraFill && extraFill.units > 0) { if (runs.length && runs[runs.length - 1].col === extraFill.col) runs[runs.length - 1].units += extraFill.units; else runs.push({ col: extraFill.col, units: extraFill.units }); }
+  if (overrideTopDelta < 0 && runs.length) runs[runs.length - 1].units = Math.max(0, runs[runs.length - 1].units + overrideTopDelta);
+
+  const botY = cy + 65 * sc, unitH = 22.5 * sc; let curY = botY;
+  c.save(); tracePearFlask(c, cx, cy, sc); c.clip();
+  runs.forEach((run, idx) => {
+    if (run.units <= 0.01) return;
+    const h = run.units * unitH, topY = curY - h, p = PALETTE[run.col];
+    const grad = c.createLinearGradient(cx - 38 * sc, topY, cx + 38 * sc, curY);
+    grad.addColorStop(0, p.top); grad.addColorStop(0.5, p.mid); grad.addColorStop(1, p.bot);
+    c.fillStyle = grad;
+    const isTopRun = (idx === runs.length - 1);
+    c.beginPath(); c.moveTo(cx - 42 * sc, curY + 2); c.lineTo(cx + 42 * sc, curY + 2);
+    if (isTopRun) {
+      for (let x = cx + 42 * sc; x >= cx - 42 * sc; x -= 6) c.lineTo(x, topY + Math.sin(t * 5 + x * 0.14) * (overrideTopDelta !== 0 || extraFill ? 3.0 : 1.3));
+    } else { c.lineTo(cx + 42 * sc, topY); c.lineTo(cx - 42 * sc, topY); }
+    c.closePath(); c.fill();
+    if (isTopRun) {
+      c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.8; c.beginPath();
+      for (let x = cx - 34 * sc; x <= cx + 34 * sc; x += 6) {
+        const yw = topY + Math.sin(t * 5 + x * 0.14) * (overrideTopDelta !== 0 || extraFill ? 3.0 : 1.3) + 1;
+        if (x === cx - 34 * sc) c.moveTo(x, yw); else c.lineTo(x, yw);
+      }
+      c.stroke();
+    }
+    curY = topY;
+  });
+  c.restore();
+}
+
+function drawFlask(cx, cy, sc, layers, t, opts = {}) {
+  const { isSelected = false, isHint = false, overrideTopDelta = 0, extraFill = null, angle = 0 } = opts;
+  ctx.save(); ctx.translate(cx, cy); if (angle) ctx.rotate(angle); ctx.translate(-cx, -cy);
+  if (isSelected || isHint) { ctx.shadowColor = isSelected ? '#fde047' : '#38bdf8'; ctx.shadowBlur = 22; }
+  const glassG = ctx.createLinearGradient(cx - 38 * sc, cy, cx + 38 * sc, cy);
+  glassG.addColorStop(0, 'rgba(255,255,255,0.28)'); glassG.addColorStop(0.28, 'rgba(186,230,253,0.08)');
+  glassG.addColorStop(0.75, 'rgba(14,165,233,0.05)'); glassG.addColorStop(1, 'rgba(255,255,255,0.24)');
+  tracePearFlask(ctx, cx, cy, sc); ctx.fillStyle = glassG; ctx.fill(); ctx.shadowBlur = 0;
+  drawMergedLiquid(ctx, cx, cy, sc, layers, t, overrideTopDelta, extraFill);
+  tracePearFlask(ctx, cx, cy, sc); ctx.strokeStyle = isHint ? '#fde047' : 'rgba(224,242,254,0.92)'; ctx.lineWidth = isHint ? 3.2 : 2.3; ctx.stroke();
+
+  // Faceted Crystal Bevel Lines & Specular Shine
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.4 * sc;
+  ctx.beginPath();
+  ctx.moveTo(cx - 13 * sc, cy - 34 * sc); ctx.lineTo(cx - 18 * sc, cy + 64 * sc);
+  ctx.moveTo(cx + 13 * sc, cy - 34 * sc); ctx.lineTo(cx + 18 * sc, cy + 64 * sc);
+  ctx.moveTo(cx - 35 * sc, cy - 12 * sc); ctx.lineTo(cx + 35 * sc, cy - 12 * sc);
+  ctx.stroke();
+
+  ctx.beginPath(); ctx.moveTo(cx - 28 * sc, cy - 4 * sc); ctx.lineTo(cx - 31 * sc, cy + 34 * sc); ctx.lineTo(cx - 21 * sc, cy + 54 * sc);
+  ctx.strokeStyle = 'rgba(255,255,255,0.58)'; ctx.lineWidth = 2.6 * sc; ctx.lineCap = 'round'; ctx.stroke();
+
+  // Crystal Lip & Ornate Antique Gold Collar with Diamond Gem
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(cx - 17 * sc, cy - 64 * sc, 34 * sc, 7 * sc, 3.5 * sc); ctx.fill();
+  const goldG = ctx.createLinearGradient(cx - 15 * sc, cy - 55 * sc, cx + 15 * sc, cy - 55 * sc);
+  goldG.addColorStop(0, '#92400e'); goldG.addColorStop(0.5, '#fde68a'); goldG.addColorStop(1, '#92400e');
+  ctx.fillStyle = goldG; ctx.beginPath(); ctx.roundRect(cx - 15 * sc, cy - 55 * sc, 30 * sc, 9 * sc, 3 * sc); ctx.fill();
+  ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath(); ctx.moveTo(cx, cy - 54 * sc); ctx.lineTo(cx + 4 * sc, cy - 50.5 * sc); ctx.lineTo(cx, cy - 47 * sc); ctx.lineTo(cx - 4 * sc, cy - 50.5 * sc); ctx.closePath(); ctx.fill();
+  if (isCompleted(layers) && !extraFill && overrideTopDelta === 0) {
+    ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cx, cy - 76 * sc, 10 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(12 * sc)}px sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('✓', cx, cy - 72 * sc);
+  }
+  ctx.restore();
+}
+
+function drawBackground() {
+  if (labBgReady) {
+    const scale = Math.max(CW / labBgImg.width, CH / labBgImg.height);
+    const dw = labBgImg.width * scale, dh = labBgImg.height * scale;
+    ctx.drawImage(labBgImg, (CW - dw) / 2, (CH - dh) / 2, dw, dh);
+    const vig = ctx.createRadialGradient(CW * 0.5, CH * 0.5, 40, CW * 0.5, CH * 0.5, CH * 0.55);
+    vig.addColorStop(0, 'rgba(10, 38, 48, 0.08)'); vig.addColorStop(1, 'rgba(5, 16, 22, 0.36)');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
+  } else { ctx.fillStyle = '#103845'; ctx.fillRect(0, 0, CW, CH); }
+  [CH * 0.40 + 65, CH * 0.66 + 65].forEach(sy => {
+    ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.roundRect(18, sy + 10, CW - 36, 14, 6); ctx.fill();
+    ctx.fillStyle = '#3b1f0b'; ctx.fillRect(36, sy + 13, 14, 11); ctx.fillRect(CW - 50, sy + 13, 14, 11);
+    const sg = ctx.createLinearGradient(0, sy, 0, sy + 16);
+    sg.addColorStop(0, '#c88b4b'); sg.addColorStop(0.45, '#854f22'); sg.addColorStop(1, '#44240b');
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.roundRect(14, sy, CW - 28, 16, 6); ctx.fill();
+    ctx.strokeStyle = '#e5a96b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(18, sy + 1); ctx.lineTo(CW - 18, sy + 1); ctx.stroke();
+  });
+}
+
+function renderLoop(ts) {
+  if (document.getElementById('playPage').classList.contains('active')) {
+    const t = ts / 1000;
+    drawBackground();
+    const rects = getFlaskRects();
+    rects.forEach((r, idx) => {
+      if (pourAnim && idx === pourAnim.src) return;
+      let extraFill = (pourAnim && idx === pourAnim.dst && pourAnim.pourP > 0) ? { col: pourAnim.color, units: pourAnim.count * pourAnim.pourP } : null;
+      const lift = (selected === idx) ? -16 : 0;
+      const isHint = hintPair && (hintPair[0] === idx || hintPair[1] === idx);
+      drawFlask(r.cx, r.cy + lift, r.sc, flasks[idx], t, { isSelected: selected === idx, isHint, extraFill });
+    });
+    if (hintPair && !pourAnim) {
+      const a = rects[hintPair[0]], b = rects[hintPair[1]];
+      ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(a.cx, a.cy - 68 * a.sc);
+      ctx.quadraticCurveTo((a.cx + b.cx) / 2, Math.min(a.cy, b.cy) - 115, b.cx, b.cy - 68 * b.sc);
+      ctx.stroke(); ctx.restore();
+    }
+    if (pourAnim) {
+      const elapsed = ts - pourAnim.startTs, sRect = rects[pourAnim.src], dRect = rects[pourAnim.dst];
+      const dir = sRect.cx <= dRect.cx ? 1 : -1, hoverX = dRect.cx - dir * 52, hoverY = dRect.cy - 88;
+      let fx, fy, angle, drainP = 0, pourP = 0;
+      if (elapsed < 220) {
+        const ease = 1 - Math.pow(1 - elapsed / 220, 3);
+        fx = sRect.cx + (hoverX - sRect.cx) * ease; fy = (sRect.cy - 16) + (hoverY - (sRect.cy - 16)) * ease; angle = dir * 0.98 * ease;
+      } else if (elapsed < 760) {
+        const k = (elapsed - 220) / 540;
+        fx = hoverX; fy = hoverY; angle = dir * 0.98; drainP = k; pourP = k; pourAnim.pourP = pourP;
+        const lipX = fx + dir * 44 * sRect.sc, lipY = fy - 22 * sRect.sc, dstMouthX = dRect.cx, dstMouthY = dRect.cy - 56 * dRect.sc;
+        const dstSurfY = dRect.cy + 62 * dRect.sc - (flasks[pourAnim.dst].length + pourP * pourAnim.count) * 22.5 * dRect.sc;
+        const p = PALETTE[pourAnim.color];
+        ctx.save(); ctx.strokeStyle = p.mid; ctx.shadowColor = p.glow; ctx.shadowBlur = 14; ctx.lineWidth = 7 * (1 - k * 0.25); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(dstMouthX, lipY + 6, dstMouthX, dstMouthY + 12); ctx.lineTo(dstMouthX, dstSurfY); ctx.stroke();
+        ctx.strokeStyle = p.top; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(lipX, lipY); ctx.quadraticCurveTo(dstMouthX, lipY + 6, dstMouthX, dstSurfY); ctx.stroke(); ctx.restore();
+        if (Math.random() < 0.55) particles.push({ x: dstMouthX, y: dstSurfY, vx: (Math.random() - 0.5) * 2.4, vy: -1 - Math.random() * 2, life: 1, col: Math.random() > 0.4 ? p.top : '#fde047', r: 2.5 });
+      } else if (elapsed < 980) {
+        const ease = 1 - Math.pow(1 - (elapsed - 760) / 220, 3); pourAnim.pourP = 1;
+        fx = hoverX + (sRect.cx - hoverX) * ease; fy = hoverY + (sRect.cy - hoverY) * ease; angle = dir * 0.98 * (1 - ease); drainP = 1;
+      } else {
+        for (let i = 0; i < pourAnim.count; i++) flasks[pourAnim.dst].push(flasks[pourAnim.src].pop());
+        if (isCompleted(flasks[pourAnim.dst])) playCompleteChime();
+        pourAnim = null; checkWin();
+      }
+      if (pourAnim) drawFlask(fx, fy, sRect.sc, flasks[pourAnim.src], t, { angle, overrideTopDelta: -pourAnim.count * drainP });
+    }
+    particles = particles.filter(pt => pt.life > 0);
+    particles.forEach(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.032; ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.col; ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  requestAnimationFrame(renderLoop);
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (pourAnim) return;
+  const rect = canvas.getBoundingClientRect(), x = e.clientX - rect.left, y = e.clientY - rect.top, rects = getFlaskRects();
+  const hit = rects.findIndex(r => Math.abs(x - r.cx) < 40 * r.sc && Math.abs(y - r.cy) < 74 * r.sc);
+  if (hit === -1) return;
+  hintPair = null;
+  if (selected === null) { if (flasks[hit].length === 0) return; selected = hit; playGlassTap(920); return; }
+  if (selected === hit) { selected = null; playGlassTap(680); return; }
+  if (canPour(selected, hit)) {
+    history.push(JSON.stringify(flasks));
+    const color = flasks[selected][flasks[selected].length - 1];
+    let count = 0, si = flasks[selected].length - 1, di = flasks[hit].length;
+    while (si >= 0 && flasks[selected][si] === color && di < 4) { count++; si--; di++; }
+    const src = selected; selected = null; playWaterPourSound(540);
+    pourAnim = { src, dst: hit, color, count, startTs: performance.now(), pourP: 0 };
+  } else { playGlassTap(320); toast('Top liquid colors must match!'); selected = null; }
+});
+
+function checkWin() {
+  if (flasks.every(f => f.length === 0 || isCompleted(f))) {
+    coins += 50; updateCoinsUI();
+    document.getElementById('winDesc').innerHTML = `Level ${currentLevel} Complete! Earned <strong>+50 Gold Coins</strong>.`;
+    setTimeout(() => document.getElementById('winModal').classList.add('open'), 250);
+  }
+}
+
+function undoMove() {
+  if (pourAnim || !history.length) return toast('Nothing to undo!');
+  if (!isVip && undosLeft <= 0) return showPage('vipPage');
+  flasks = JSON.parse(history.pop());
+  if (!isVip) undosLeft--;
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : `${undosLeft} Free`;
+  selected = null;
+}
+
+function addExtraFlask() {
+  if (pourAnim || extraUsed) return toast('Extra flask already added!');
+  if (isVip) { extraUsed = true; flasks.push([]); toast('VIP Free +1 Flask Added!'); return; }
+  watchRewardAd('flask');
+}
+
+function showHint() {
+  for (let i = 0; i < flasks.length; i++) {
+    for (let j = 0; j < flasks.length; j++) {
+      if (canPour(i, j) && !(flasks[j].length === 0 && flasks[i].every(c => c === flasks[i][0]))) {
+        if (coins >= 50 || isVip) {
+          if (!isVip) { coins -= 50; updateCoinsUI(); }
+          hintPair = [i, j]; toast(`Hint: Pour Flask ${i + 1} → Flask ${j + 1}`);
+        } else { watchRewardAd('hint'); }
+        return;
+      }
+    }
+  }
+  toast('Tap +1 Flask for an extra bottle!');
+}
+
+function watchRewardAd(kind) {
+  pendingAdReward = kind;
+  if (sendNative('showRewarded', { kind })) return;
+  const labels = {
+    coins: 'Rewarded Video Ad playing... +150 Coins waiting!',
+    bundle: 'Daily Video Chest playing... +300 Coins waiting!',
+    flask: 'Rewarded Video Ad playing... +1 Extra Flask waiting!',
+    hint: 'Rewarded Video Ad playing... Free Hint waiting!',
+    '2x': 'Rewarded Video Ad playing... 2× Coins (+100) waiting!',
+  };
+  document.getElementById('adSimMsg').textContent = labels[kind] || 'Playing Rewarded Video...';
+  document.getElementById('adSimModal').classList.add('open');
+}
+
+function finishRewardAd() {
+  document.getElementById('adSimModal').classList.remove('open');
+  if (pendingAdReward === 'coins') { coins += 150; updateCoinsUI(); toast('+150 Coins Added!'); }
+  else if (pendingAdReward === 'bundle') { coins += 300; updateCoinsUI(); toast('+300 Daily Coins Added!'); }
+  else if (pendingAdReward === 'flask') { extraUsed = true; flasks.push([]); toast('+1 Extra Flask Added!'); }
+  else if (pendingAdReward === 'hint') { coins += 50; updateCoinsUI(); showHint(); }
+  else if (pendingAdReward === '2x') { coins += 50; updateCoinsUI(); nextLevel(); toast('+100 Bonus Coins!'); }
+  pendingAdReward = null;
+}
+
+function buyCoins(amt) {
+  const pid = amt >= 5000 ? 'watersort_coins_5000' : 'watersort_coins_1000';
+  if (sendNative('purchase', { productId: pid })) return;
+  coins += amt; updateCoinsUI(); toast(`+${amt.toLocaleString()} Coins Purchased!`);
+}
+function nextLevel() { document.getElementById('winModal').classList.remove('open'); loadLevel(currentLevel + 1); }
+function activateVip(planId) {
+  if (sendNative('purchase', { productId: planId })) return;
+  isVip = true; localStorage.setItem('ws_vip', '1');
+  applyVipState();
+  toast(`${planId} Activated!`);
+}
+function restorePurchases() {
+  if (sendNative('restore')) return;
+  toast('Purchases checked!');
+}
+
+function renderLevelRange(startLvl) {
+  const grid = document.getElementById('lvlGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < 20; i++) {
+    let lv = Math.min(10000, startLvl + i * (startLvl > 100 ? 250 : (startLvl > 10 ? 5 : 1)));
+    if (startLvl === 5001 && i === 19) lv = 10000;
+    const btn = document.createElement('button');
+    btn.className = 'lvl-cell' + (lv > 100 ? ' hard' : '');
+    btn.innerHTML = `${lv}<small>${lv <= 10 ? 'Easy' : (lv <= 100 ? 'Med' : (lv <= 1000 ? 'Hard' : 'Master'))}</small>`;
+    btn.onclick = () => { loadLevel(lv); showPage('playPage'); };
+    grid.appendChild(btn);
+  }
+}
+
+loadLevel(currentLevel);
+renderLevelRange(1);
+updateCoinsUI();
+applyVipState();
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+workflows:
+  watersort-ios-and-android:
+    name: WaterSort Alchemist Lab (iOS IPA + Android AAB & APK)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - appstore_credentials
+      xcode: latest
+    scripts:
+      - name: 1. Build Android Release APK & AAB
+        script: |
+          cd android
+          gradle --version
+          gradle assembleRelease bundleRelease --no-daemon
+          mkdir -p ../build_android
+          cp app/build/outputs/apk/release/*.apk ../build_android/WaterSort-AlchemistLab-Android.apk || true
+          cp app/build/outputs/bundle/release/*.aab ../build_android/WaterSort-AlchemistLab-Android.aab || true
+      - name: 2. Install iOS Signing Certificate & Provisioning Profile
+        script: |
+          keychain initialize
+          echo "$APP_STORE_CONNECT_CERT_P12_BASE64" | base64 -d > /tmp/dist.p12 || echo "$CERTIFICATE_P12_BASE64" | base64 -d > /tmp/dist.p12
+          keychain add-certificates --certificate /tmp/dist.p12 --certificate-password "${CERT_PASSWORD:-$P12_PASSWORD}"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp profiles/WaterSortAlchemist_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
+      - name: 3. Build & Upload iOS IPA to App Store Connect
+        script: |
+          cd ios
+          xcodegen generate
+          xcodebuild archive -project WaterSortAlchemist.xcodeproj -scheme WaterSortAlchemist -configuration Release -archivePath build/WaterSortAlchemist.xcarchive -allowProvisioningUpdates
+          xcodebuild -exportArchive -archivePath build/WaterSortAlchemist.xcarchive -exportPath export_ipa -exportOptionsPlist ExportOptions.plist
+          xcrun altool --upload-app -f export_ipa/WaterSortAlchemist.ipa -t ios --apiKey "$APP_STORE_CONNECT_KEY_IDENTIFIER" --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
+    artifacts:
+      - ios/export_ipa/*.ipa
+      - build_android/*
