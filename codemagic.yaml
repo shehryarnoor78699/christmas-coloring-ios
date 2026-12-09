@@ -34,9 +34,7 @@ workflows:
           xcodegen generate
           xcodebuild archive -project WaterSortAlchemist.xcodeproj -scheme WaterSortAlchemist -configuration Release -archivePath build/WaterSortAlchemist.xcarchive -allowProvisioningUpdates
           xcodebuild -exportArchive -archivePath build/WaterSortAlchemist.xcarchive -exportPath export_ipa -exportOptionsPlist ExportOptions.plist
-          mkdir -p ~/.appstoreconnect/private_keys
-          printf "%s\n" "$APPSTORE_API_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8
-          xcrun altool --upload-app -f export_ipa/WaterSortAlchemist.ipa -t ios --apiKey "$APPSTORE_API_KEY_ID" --apiIssuer "$APPSTORE_API_ISSUER_ID"
+          app-store-connect publish --path export_ipa/WaterSortAlchemist.ipa --key-id "$APPSTORE_API_KEY_ID" --issuer-id "$APPSTORE_ISSUER_ID" --private-key "$APPSTORE_API_PRIVATE_KEY"
     artifacts:
       - ios/export_ipa/*.ipa
       - build_android/*
