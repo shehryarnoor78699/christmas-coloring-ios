@@ -106,8 +106,8 @@ class MainActivity : AppCompatActivity(), PurchasesUpdatedListener {
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(productId).setProductType(type).build()))
             .build()
-        billingClient.queryProductDetailsAsync(params) { _, details ->
-            val pd = details.firstOrNull() ?: return@queryProductDetailsAsync
+        billingClient.queryProductDetailsAsync(params) { _, result ->
+            val pd = result.productDetailsList.firstOrNull() ?: return@queryProductDetailsAsync
             val builder = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd)
             if (isSub) {
                 pd.subscriptionOfferDetails?.firstOrNull()?.offerToken?.let { builder.setOfferToken(it) }
