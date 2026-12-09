@@ -171,8 +171,8 @@
   }
   .play-overlay .top-hud, .play-overlay .bottom-dock { pointer-events: auto; }
 
-  .bottom-dock { padding: 4px 16px 6px; }
-  .boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 6px; }
+  .bottom-dock { padding: 2px 14px 4px; }
+  .boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
   .ornate-btn {
     border-radius: 12px; border: 2px solid #f59e0b; padding: 6px 6px 5px;
     color: #fffbeb; cursor: pointer;
@@ -191,8 +191,8 @@
 
   /* AdMob Footer Banner */
   .admob-strip {
-    margin: 0 12px 8px; height: 44px; border-radius: 12px;
-    background: rgba(8, 22, 29, 0.94); border: 1px solid rgba(251, 191, 36, 0.4);
+    margin: 0 12px 5px; height: 42px; border-radius: 10px;
+    background: rgba(8, 22, 29, 0.96); border: 1.5px solid rgba(251, 191, 36, 0.55);
     display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 11px; color: #cbd5e1;
@@ -523,16 +523,16 @@
 
 <script>
 const PALETTE = {
-  coral:   { top: '#fda4af', mid: '#fb7185', bot: '#be123c', glow: '#fb7185' },
-  mint:    { top: '#6ee7b7', mid: '#34d399', bot: '#047857', glow: '#34d399' },
-  violet:  { top: '#e9d5ff', mid: '#a855f7', bot: '#6b21a8', glow: '#c084fc' },
-  gold:    { top: '#fef08a', mid: '#f59e0b', bot: '#b45309', glow: '#fde047' },
-  sky:     { top: '#7dd3fc', mid: '#38bdf8', bot: '#0369a1', glow: '#38bdf8' },
-  amber:   { top: '#fed7aa', mid: '#fb923c', bot: '#c2410c', glow: '#fb923c' },
-  emerald: { top: '#86efac', mid: '#22c55e', bot: '#166534', glow: '#4ade80' },
-  magenta: { top: '#f9a8d4', mid: '#ec4899', bot: '#9d174d', glow: '#f472b6' },
-  cyan:    { top: '#a5f3fc', mid: '#06b6d4', bot: '#155e75', glow: '#22d3ee' },
-  indigo:  { top: '#a5b4fc', mid: '#6366f1', bot: '#3730a3', glow: '#818cf8' },
+  coral:   { top: '#ff5c8a', mid: '#ff1f5a', bot: '#a80734', glow: '#ff477e' },
+  mint:    { top: '#34f5a8', mid: '#00c878', bot: '#046c44', glow: '#10b981' },
+  violet:  { top: '#c77dff', mid: '#9d4edd', bot: '#5a189a', glow: '#b5179e' },
+  gold:    { top: '#ffe047', mid: '#ffb703', bot: '#b45309', glow: '#fbbf24' },
+  sky:     { top: '#48cae4', mid: '#0096c7', bot: '#023e8a', glow: '#00b4d8' },
+  amber:   { top: '#ff9e44', mid: '#f77f00', bot: '#9e2a2b', glow: '#fb8500' },
+  emerald: { top: '#52b788', mid: '#2d6a4f', bot: '#1b4332', glow: '#40916c' },
+  magenta: { top: '#ff70a6', mid: '#e01e5a', bot: '#800f2f', glow: '#ff4d6d' },
+  cyan:    { top: '#64dfdf', mid: '#00b4d8', bot: '#0077b6', glow: '#48bfe3' },
+  indigo:  { top: '#8093f1', mid: '#5e60ce', bot: '#3a0ca3', glow: '#7209b7' },
 };
 const CKEYS = Object.keys(PALETTE);
 
@@ -716,7 +716,7 @@ function canPour(src, dst) {
 
 function getFlaskRects() {
   const n = flasks.length, topCount = Math.ceil(n / 2), botCount = n - topCount;
-  const rows = [{ count: topCount, start: 0, y: CH * 0.40 }, { count: botCount, start: topCount, y: CH * 0.66 }];
+  const rows = [{ count: topCount, start: 0, y: CH * 0.355 }, { count: botCount, start: topCount, y: CH * 0.595 }];
   const rects = new Array(n);
   rows.forEach(r => {
     const slotW = Math.min(82, (CW - 26) / Math.max(4, r.count)), totalW = r.count * slotW, x0 = (CW - totalW) / 2;
@@ -756,13 +756,15 @@ function drawMergedLiquid(c, cx, cy, sc, layers, t, overrideTopDelta = 0, extraF
     const isTopRun = (idx === runs.length - 1);
     c.beginPath(); c.moveTo(cx - 42 * sc, curY + 2); c.lineTo(cx + 42 * sc, curY + 2);
     if (isTopRun) {
-      for (let x = cx + 42 * sc; x >= cx - 42 * sc; x -= 6) c.lineTo(x, topY + Math.sin(t * 5 + x * 0.14) * (overrideTopDelta !== 0 || extraFill ? 3.0 : 1.3));
+      const amp = (overrideTopDelta !== 0 || extraFill) ? 4.2 : 2.8;
+      for (let x = cx + 42 * sc; x >= cx - 42 * sc; x -= 5) c.lineTo(x, topY + Math.sin(t * 4.2 + x * 0.14 + cx * 0.05) * amp);
     } else { c.lineTo(cx + 42 * sc, topY); c.lineTo(cx - 42 * sc, topY); }
     c.closePath(); c.fill();
     if (isTopRun) {
-      c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.8; c.beginPath();
-      for (let x = cx - 34 * sc; x <= cx + 34 * sc; x += 6) {
-        const yw = topY + Math.sin(t * 5 + x * 0.14) * (overrideTopDelta !== 0 || extraFill ? 3.0 : 1.3) + 1;
+      const amp = (overrideTopDelta !== 0 || extraFill) ? 4.2 : 2.8;
+      c.strokeStyle = 'rgba(255,255,255,0.68)'; c.lineWidth = 2.0; c.beginPath();
+      for (let x = cx - 34 * sc; x <= cx + 34 * sc; x += 5) {
+        const yw = topY + Math.sin(t * 4.2 + x * 0.14 + cx * 0.05) * amp + 1;
         if (x === cx - 34 * sc) c.moveTo(x, yw); else c.lineTo(x, yw);
       }
       c.stroke();
@@ -770,6 +772,19 @@ function drawMergedLiquid(c, cx, cy, sc, layers, t, overrideTopDelta = 0, extraF
     curY = topY;
   });
   c.restore();
+  /* Animated bubbles inside filled liquid */
+  if (layers.length > 0) {
+    c.save();
+    tracePearFlask(c, cx, cy, sc);
+    c.clip();
+    for (let b = 0; b < 3; b++) {
+      const bx = cx + Math.sin(t * 1.7 + b * 2.1 + cx) * 18 * sc;
+      const by = cy + 56 * sc - (((t * 22 + b * 19 + cx) % (layers.length * 19)) * sc);
+      c.fillStyle = 'rgba(255,255,255,0.42)';
+      c.beginPath(); c.arc(bx, by, (2.2 - b * 0.4) * sc, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
 }
 
 function drawFlask(cx, cy, sc, layers, t, opts = {}) {
@@ -818,7 +833,7 @@ function drawBackground() {
     vig.addColorStop(0, 'rgba(10, 38, 48, 0.08)'); vig.addColorStop(1, 'rgba(5, 16, 22, 0.36)');
     ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
   } else { ctx.fillStyle = '#103845'; ctx.fillRect(0, 0, CW, CH); }
-  [CH * 0.40 + 65, CH * 0.66 + 65].forEach(sy => {
+  [CH * 0.355 + 63, CH * 0.595 + 63].forEach(sy => {
     ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.beginPath(); ctx.roundRect(18, sy + 10, CW - 36, 14, 6); ctx.fill();
     ctx.fillStyle = '#3b1f0b'; ctx.fillRect(36, sy + 13, 14, 11); ctx.fillRect(CW - 50, sy + 13, 14, 11);
     const sg = ctx.createLinearGradient(0, sy, 0, sy + 16);
