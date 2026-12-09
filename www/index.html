@@ -180,20 +180,25 @@
   .bottom-dock { padding: 2px 14px 4px; }
   .boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 4px; }
   .ornate-btn {
-    border-radius: 12px; border: 2px solid #f59e0b; padding: 6px 6px 5px;
-    color: #fffbeb; cursor: pointer;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    box-shadow: 0 5px 12px rgba(0,0,0,0.75), inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.45);
+    border-radius: 10px; border: 2px solid #d4a259; padding: 6px 6px 5px;
+    color: #fef3c7; cursor: pointer;
+    font-family: "Georgia", serif;
+    background: linear-gradient(180deg, #6b3e1b 0%, #44250d 55%, #2b1506 100%);
+    box-shadow: 0 5px 14px rgba(0,0,0,0.8), inset 0 1px 2px rgba(253,230,138,0.42), inset 0 -3px 6px rgba(0,0,0,0.55);
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     position: relative;
   }
+  .ornate-btn::after {
+    content: ""; position: absolute; inset: 2px; border-radius: 7px;
+    border: 1px solid rgba(253,230,138,0.28); pointer-events: none;
+  }
   .ornate-btn:active { transform: scale(0.95); }
-  .ornate-btn svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65)); }
-  .ornate-btn .b-lbl { font-size: 12px; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
-  .ornate-btn .b-sub { font-size: 9px; font-weight: 700; background: rgba(0,0,0,0.42); border: 1px solid rgba(253,230,138,0.32); padding: 1px 7px; border-radius: 99px; color: #fde68a; }
-  .btn-undo { background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%); }
-  .btn-flask { background: linear-gradient(180deg, #059669 0%, #065f46 100%); }
-  .btn-hint { background: linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%); }
+  .ornate-btn svg { width: 19px; height: 19px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.75)); }
+  .ornate-btn .b-lbl { font-size: 12px; font-weight: 800; text-shadow: 0 1px 2px rgba(0,0,0,0.85); color: #fef3c7; }
+  .ornate-btn .b-sub { font-family: -apple-system, sans-serif; font-size: 8.5px; font-weight: 700; background: rgba(0,0,0,0.45); border: 1px solid rgba(212,162,89,0.35); padding: 1px 6px; border-radius: 99px; color: #fde68a; }
+  .btn-undo svg { stroke: #fbbf24; }
+  .btn-flask svg { stroke: #fde047; }
+  .btn-hint svg { stroke: #fef08a; }
 
   /* AdMob Footer Banner */
   .admob-strip {
@@ -822,15 +827,18 @@ function getFlaskRects() {
 }
 
 function tracePearFlask(c, cx, cy, sc = 1) {
-  // Smooth pear-apothecary interior matching flask_glass.png
+  // Faceted hexagonal crystal apothecary bottle matching the painterly screenshot
   c.beginPath();
-  c.moveTo(cx - 11 * sc, cy - 38 * sc);
-  c.lineTo(cx + 11 * sc, cy - 38 * sc);
-  c.lineTo(cx + 11 * sc, cy - 22 * sc);
-  c.bezierCurveTo(cx + 22 * sc, cy - 8 * sc, cx + 35 * sc, cy + 8 * sc, cx + 35 * sc, cy + 32 * sc);
-  c.bezierCurveTo(cx + 35 * sc, cy + 52 * sc, cx + 20 * sc, cy + 61 * sc, cx, cy + 61 * sc);
-  c.bezierCurveTo(cx - 20 * sc, cy + 61 * sc, cx - 35 * sc, cy + 52 * sc, cx - 35 * sc, cy + 32 * sc);
-  c.bezierCurveTo(cx - 35 * sc, cy + 8 * sc, cx - 22 * sc, cy - 8 * sc, cx - 11 * sc, cy - 22 * sc);
+  c.moveTo(cx - 14 * sc, cy - 52 * sc);
+  c.lineTo(cx + 14 * sc, cy - 52 * sc);
+  c.lineTo(cx + 14 * sc, cy - 34 * sc);
+  c.lineTo(cx + 34 * sc, cy - 16 * sc);
+  c.lineTo(cx + 34 * sc, cy + 52 * sc);
+  c.lineTo(cx + 22 * sc, cy + 62 * sc);
+  c.lineTo(cx - 22 * sc, cy + 62 * sc);
+  c.lineTo(cx - 34 * sc, cy + 52 * sc);
+  c.lineTo(cx - 34 * sc, cy - 16 * sc);
+  c.lineTo(cx - 14 * sc, cy - 34 * sc);
   c.closePath();
 }
 
@@ -894,20 +902,34 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   ctx.fill();
   ctx.shadowBlur = 0;
 
-  // Smooth Glowing Liquid inside the jar
+  // Smooth Glowing Liquid inside the hexagonal crystal jar
   drawMergedLiquid(ctx, cx, cy, sc, layers, t, overrideTopDelta, extraFill);
 
-  // Composite real 3D crystal glass sprite OVER the liquid!
-  if (flaskSpriteReady) {
-    ctx.drawImage(flaskSprite, cx - 44 * sc, cy - 68 * sc, 88 * sc, 138 * sc);
-    if (jStyle.rimColor) {
-      ctx.fillStyle = jStyle.rimColor;
-      ctx.beginPath(); ctx.arc(cx, cy - 49 * sc, 3.2 * sc, 0, Math.PI * 2); ctx.fill();
-    }
-  } else {
-    tracePearFlask(ctx, cx, cy, sc);
-    ctx.strokeStyle = isHint ? '#fde047' : 'rgba(224,242,254,0.85)';
-    ctx.lineWidth = 2.2; ctx.stroke();
+  // Faceted Crystal Apothecary Glass Highlights, Bevels & Engraved Gold Collar
+  tracePearFlask(ctx, cx, cy, sc);
+  ctx.strokeStyle = isHint ? '#fde047' : 'rgba(226, 232, 240, 0.88)';
+  ctx.lineWidth = isHint ? 3.0 : 2.0; ctx.stroke();
+
+  // Inner crystal vertical bevel lines & left specular shine
+  ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.2 * sc;
+  ctx.beginPath();
+  ctx.moveTo(cx - 14 * sc, cy - 34 * sc); ctx.lineTo(cx - 20 * sc, cy - 16 * sc); ctx.lineTo(cx - 20 * sc, cy + 61 * sc);
+  ctx.moveTo(cx + 14 * sc, cy - 34 * sc); ctx.lineTo(cx + 20 * sc, cy - 16 * sc); ctx.lineTo(cx + 20 * sc, cy + 61 * sc);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = 2.4 * sc; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx - 28 * sc, cy - 10 * sc); ctx.lineTo(cx - 28 * sc, cy + 46 * sc); ctx.stroke();
+
+  // Crystal Lip & Engraved Antique Gold Collar
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.88)';
+  ctx.beginPath(); ctx.roundRect(cx - 18 * sc, cy - 58 * sc, 36 * sc, 7 * sc, 3.5 * sc); ctx.fill();
+  const goldG = ctx.createLinearGradient(cx - 16 * sc, cy - 49 * sc, cx + 16 * sc, cy - 49 * sc);
+  goldG.addColorStop(0, '#78350f'); goldG.addColorStop(0.5, '#fbbf24'); goldG.addColorStop(1, '#78350f');
+  ctx.fillStyle = goldG; ctx.beginPath(); ctx.roundRect(cx - 16 * sc, cy - 49 * sc, 32 * sc, 10 * sc, 2.5 * sc); ctx.fill();
+  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.1; ctx.stroke();
+  if (jStyle.rimColor) {
+    ctx.fillStyle = jStyle.rimColor;
+    ctx.beginPath(); ctx.arc(cx, cy - 44 * sc, 2.8 * sc, 0, Math.PI * 2); ctx.fill();
   }
 
   if (isHint) {
