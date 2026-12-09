@@ -76,9 +76,15 @@
     box-shadow: 0 5px 14px rgba(0,0,0,0.55);
   }
   .coin-gem {
-    width: 24px; height: 24px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309);
-    border: 1.5px solid #fffbeb; display: flex; align-items: center; justify-content: center;
+    width: 25px; height: 25px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fef9c3, #f59e0b 60%, #92400e);
+    border: 2px solid #fde68a;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.7), 0 2px 6px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flying-coin {
+    position: absolute; z-index: 50; width: 26px; height: 26px; pointer-events: none;
+    transition: left 0.65s cubic-bezier(.2,.8,.2,1), top 0.65s cubic-bezier(.4,0,.2,1), transform 0.65s ease, opacity 0.2s ease;
   }
 
   /* HOME PAGE */
@@ -281,7 +287,7 @@
         <div class="crest-banner"><h1>Water Sort Puzzle</h1></div>
       </div>
       <div class="coin-badge" onclick="showPage('shopPage')">
-        <div class="coin-gem"><svg viewBox="0 0 24 24" width="13" height="13" fill="#78350f"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg></div>
+        <div class="coin-gem"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="9" fill="none" stroke="#78350f" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div>
         <span class="coin-val">1,250</span>
       </div>
     </div>
@@ -292,23 +298,12 @@
         <div class="ribbon-badge">10,000+ LEVELS</div>
       </div>
       <div class="home-title">Alchemist Lab</div>
-      <div class="home-sub">Levels 1–10 Easy Warm-Up • Scale to 10,000 Master Color Puzzles</div>
+      <div class="home-sub">10,000+ Solvable Levels • Relaxing Water Sort</div>
 
       <button class="play-big-btn" id="homePlayBtn" onclick="startFromHome()">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>
         PLAY LEVEL 1
       </button>
-
-      <div class="home-quick-row">
-        <button class="quick-pill" onclick="watchRewardAd('bundle')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><polygon points="10,9 16,12 10,15" fill="#fde047" stroke="none"/></svg>
-          <span>+300 Video Coins</span>
-        </button>
-        <button class="quick-pill" onclick="showPage('vipPage')">
-          <svg viewBox="0 0 24 24" fill="#fde047"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-          <span>Lifetime $9.99</span>
-        </button>
-      </div>
     </div>
 
     <div>
@@ -351,7 +346,7 @@
           <div class="diff-tag" id="diffTag">Easy Warm-Up (3 Colors)</div>
         </div>
         <div class="coin-badge" onclick="showPage('shopPage')">
-          <div class="coin-gem"><svg viewBox="0 0 24 24" width="13" height="13" fill="#78350f"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg></div>
+          <div class="coin-gem"><svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12" cy="12" r="9" fill="none" stroke="#78350f" stroke-width="2"/><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div>
           <span class="coin-val">1,250</span>
         </div>
       </div>
@@ -504,9 +499,13 @@
   <!-- Level Complete Modal -->
   <div class="modal-bg" id="winModal">
     <div class="modal-card">
+      <div style="font-size:28px;margin-bottom:4px;color:#fde047;letter-spacing:6px;">★ ★ ★</div>
       <h2>Elixir Brewed!</h2>
       <p id="winDesc">Level Complete! Earned <strong>+50 Gold Coins</strong>.</p>
-      <button class="cta-btn" style="background:linear-gradient(180deg,#f59e0b,#b45309);margin-bottom:8px;" onclick="watchRewardAd('2x')">Watch Video Ad for 2× Coins (+100)</button>
+      <button class="cta-btn" style="background:linear-gradient(180deg,#f59e0b,#b45309);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="watchRewardAd('2x')">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff"><rect x="2" y="4" width="20" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><polygon points="10,8 16,12 10,16" fill="#fff"/></svg>
+        Watch Video Ad → 2× Coins (+100)
+      </button>
       <button class="cta-btn" onclick="nextLevel()">Next Level →</button>
     </div>
   </div>
@@ -563,9 +562,44 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 
 let audioCtx = null;
+let bgMusicStarted = false;
 function ensureAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (!bgMusicStarted) startAmbientMusic();
+}
+function startAmbientMusic() {
+  bgMusicStarted = true;
+  try {
+    // Gentle soothing flowing-water + harmonic chime ambient loop
+    const dur = 4.0;
+    const bufSize = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < bufSize; i++) { last = (last + 0.03 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 1.4; }
+    const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lpf = audioCtx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 420;
+    const mg = audioCtx.createGain(); mg.gain.value = 0.055;
+    src.connect(lpf); lpf.connect(mg); mg.connect(audioCtx.destination); src.start();
+
+    const chords = [[261.63, 329.63, 392.0], [293.66, 369.99, 440.0], [246.94, 329.63, 392.0]];
+    let ci = 0;
+    setInterval(() => {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+      chords[ci % chords.length].forEach((f, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now + idx * 0.18);
+        g.gain.setValueAtTime(0.001, now + idx * 0.18);
+        g.gain.linearRampToValueAtTime(0.024, now + idx * 0.18 + 0.4);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.18 + 2.4);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.18); o.stop(now + idx * 0.18 + 2.5);
+      });
+      ci++;
+    }, 3200);
+  } catch (e) {}
 }
 function playGlassTap(pitch = 880) {
   try {
@@ -824,13 +858,21 @@ function drawFlask(cx, cy, sc, layers, t, opts = {}) {
   ctx.restore();
 }
 
+const LEVEL_TINTS = [
+  'rgba(10, 38, 48, 0.12)',   // Mystic Teal
+  'rgba(16, 72, 45, 0.28)',   // Emerald Enchanted
+  'rgba(58, 24, 92, 0.28)',   // Amethyst Observatory
+  'rgba(92, 48, 12, 0.26)',   // Golden Candlelight
+  'rgba(78, 16, 36, 0.28)',   // Crimson Vault
+];
 function drawBackground() {
+  const tint = LEVEL_TINTS[(currentLevel - 1) % LEVEL_TINTS.length];
   if (labBgReady) {
     const scale = Math.max(CW / labBgImg.width, CH / labBgImg.height);
     const dw = labBgImg.width * scale, dh = labBgImg.height * scale;
     ctx.drawImage(labBgImg, (CW - dw) / 2, (CH - dh) / 2, dw, dh);
     const vig = ctx.createRadialGradient(CW * 0.5, CH * 0.5, 40, CW * 0.5, CH * 0.5, CH * 0.55);
-    vig.addColorStop(0, 'rgba(10, 38, 48, 0.08)'); vig.addColorStop(1, 'rgba(5, 16, 22, 0.36)');
+    vig.addColorStop(0, tint); vig.addColorStop(1, 'rgba(5, 16, 22, 0.42)');
     ctx.fillStyle = vig; ctx.fillRect(0, 0, CW, CH);
   } else { ctx.fillStyle = '#103845'; ctx.fillRect(0, 0, CW, CH); }
   [CH * 0.355 + 63, CH * 0.595 + 63].forEach(sy => {
@@ -914,11 +956,43 @@ canvas.addEventListener('pointerdown', e => {
   } else { playGlassTap(320); toast('Top liquid colors must match!'); selected = null; }
 });
 
+function animateCoinsToHUD(amount) {
+  const phone = document.getElementById('phone');
+  const target = document.querySelector('#playPage .coin-badge') || document.querySelector('.coin-badge');
+  const pRect = phone.getBoundingClientRect();
+  const tRect = target.getBoundingClientRect();
+  const tx = tRect.left - pRect.left + 12, ty = tRect.top - pRect.top + 8;
+
+  for (let i = 0; i < 10; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'flying-coin';
+      c.innerHTML = `<div class="coin-gem" style="width:24px;height:24px;"><svg viewBox="0 0 24 24" width="14" height="14"><text x="12" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#78350f" font-family="sans-serif">$</text></svg></div>`;
+      c.style.left = (pRect.width * 0.5 + (Math.random() - 0.5) * 70) + 'px';
+      c.style.top = (pRect.height * 0.52 + (Math.random() - 0.5) * 50) + 'px';
+      phone.appendChild(c);
+      requestAnimationFrame(() => {
+        c.style.left = tx + 'px'; c.style.top = ty + 'px'; c.style.transform = 'scale(0.65)';
+      });
+      playGlassTap(1100 + i * 55);
+      setTimeout(() => c.remove(), 680);
+    }, i * 55);
+  }
+  const startC = coins, endC = coins + amount, steps = 12;
+  let step = 0;
+  const iv = setInterval(() => {
+    step++;
+    coins = Math.round(startC + (endC - startC) * (step / steps));
+    updateCoinsUI();
+    if (step >= steps) clearInterval(iv);
+  }, 50);
+}
+
 function checkWin() {
   if (flasks.every(f => f.length === 0 || isCompleted(f))) {
-    coins += 50; updateCoinsUI();
+    animateCoinsToHUD(50);
     document.getElementById('winDesc').innerHTML = `Level ${currentLevel} Complete! Earned <strong>+50 Gold Coins</strong>.`;
-    setTimeout(() => document.getElementById('winModal').classList.add('open'), 250);
+    setTimeout(() => document.getElementById('winModal').classList.add('open'), 650);
   }
 }
 
@@ -972,7 +1046,7 @@ function finishRewardAd() {
   else if (pendingAdReward === 'bundle') { coins += 300; updateCoinsUI(); toast('+300 Daily Coins Added!'); }
   else if (pendingAdReward === 'flask') { extraUsed = true; flasks.push([]); toast('+1 Extra Flask Added!'); }
   else if (pendingAdReward === 'hint') { coins += 50; updateCoinsUI(); showHint(); }
-  else if (pendingAdReward === '2x') { coins += 50; updateCoinsUI(); nextLevel(); toast('+100 Bonus Coins!'); }
+  else if (pendingAdReward === '2x') { animateCoinsToHUD(50); setTimeout(() => { nextLevel(); toast('+100 Bonus Coins!'); }, 700); }
   pendingAdReward = null;
 }
 
