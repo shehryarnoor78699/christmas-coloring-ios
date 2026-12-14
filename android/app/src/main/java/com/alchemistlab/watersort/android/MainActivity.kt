@@ -158,6 +158,14 @@ class MainActivity : AppCompatActivity(), PurchasesUpdatedListener {
                 "purchase" -> launchPurchase(obj.optString("productId"))
                 "restore" -> queryPurchases()
                 "setVip" -> runOnUiThread { adView.visibility = if (obj.optBoolean("isVip")) View.GONE else View.VISIBLE }
+                "openUrl" -> {
+                    val u = obj.optString("url")
+                    if (u.isNotEmpty()) {
+                        runOnUiThread {
+                            try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))) } catch (_: Exception) {}
+                        }
+                    }
+                }
             }
         }
     }

@@ -374,12 +374,12 @@
         </button>
         <button class="nav-item" onclick="showPage('vipPage')">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-          <span>VIP $9.99</span>
+          <span>VIP Pass</span>
         </button>
       </div>
       <div class="admob-strip">
         <span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span>
-        <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">No Ads $9.99</span>
+        <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
       </div>
     </div>
   </div>
@@ -412,7 +412,7 @@
             <button class="ornate-btn btn-undo" onclick="undoMove()">
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
               <span class="b-lbl">Undo</span>
-              <span class="b-sub" id="undoSub">5 Free</span>
+              <span class="b-sub" id="undoSub">5 Left</span>
             </button>
             <button class="ornate-btn btn-flask" onclick="addExtraFlask()">
               <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5l-4.5 7.5A3 3 0 0 0 8 20h8a3 3 0 0 0 2.5-4.5L14 8V3"/><path d="M12 12v4M10 14h4"/></svg>
@@ -428,7 +428,7 @@
         </div>
         <div class="admob-strip">
           <span><span class="ad-badge">AdMob</span>Footer Banner (Zero Mid-Level Popups)</span>
-          <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP $9.99</span>
+          <span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
         </div>
       </div>
     </div>
@@ -459,9 +459,9 @@
         <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
         <button class="nav-item active" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
         <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
-        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP Pass</span></button>
       </div>
-      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">No Ads $9.99</span></div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span></div>
     </div>
   </div>
 
@@ -488,11 +488,11 @@
         <h2>Gold Coin Packs</h2>
         <div class="plan-row" onclick="buyCoins(1000)">
           <div><strong>1,000 Gold Coins</strong><small>Hints, +1 Flask, Undos &amp; Styles</small></div>
-          <div class="plan-price">$1.99</div>
+          <div class="plan-price" id="price_watersort_coins_1000">$1.99</div>
         </div>
         <div class="plan-row" onclick="buyCoins(5000)">
           <div><strong>5,000 Gold Coins</strong><small>Best Value • Unlock All Flask Styles</small></div>
-          <div class="plan-price">$4.99</div>
+          <div class="plan-price" id="price_watersort_coins_5000">$4.99</div>
         </div>
       </div>
       <div class="section-card">
@@ -516,9 +516,9 @@
         <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
         <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
         <button class="nav-item active" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
-        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP Pass</span></button>
       </div>
-      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP $9.99</span></div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span></div>
     </div>
   </div>
 
@@ -533,20 +533,27 @@
       <div class="section-card">
         <h2>Alchemist VIP Pass</h2>
         <p>Remove Banner Ads • Unlimited Undos • Free +1 Flask &amp; Free Hints.</p>
-        <div class="plan-row best" onclick="activateVip('watersort_vip_lifetime')">
-          <div><strong>Lifetime VIP Unlock</strong><small>One-Time Payment • Forever Ad-Free</small></div>
-          <div class="plan-price">$9.99</div>
-        </div>
-        <div class="plan-row" onclick="activateVip('watersort_vip_monthly')">
-          <div><strong>Monthly VIP Pass</strong><small>Ad-Free + Free Boosters (Auto-Renews)</small></div>
-          <div class="plan-price">$4.99 / mo</div>
+        <div class="plan-row best" onclick="activateVip('watersort_vip_monthly')">
+          <div><strong>Alchemist VIP Monthly</strong><small>1 Month Subscription • Auto-Renews Monthly</small></div>
+          <div class="plan-price" id="price_watersort_vip_monthly">$4.99 / mo</div>
         </div>
         <div class="plan-row" onclick="activateVip('watersort_vip_weekly')">
-          <div><strong>Weekly VIP Pass</strong><small>Ad-Free + Free Boosters (7 Days)</small></div>
-          <div class="plan-price">$2.99 / wk</div>
+          <div><strong>Alchemist VIP Weekly</strong><small>1 Week Subscription • Auto-Renews Weekly</small></div>
+          <div class="plan-price" id="price_watersort_vip_weekly">$2.99 / wk</div>
         </div>
-        <div style="text-align:center;margin-top:8px;">
-          <span onclick="restorePurchases()" style="color:#fde68a;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;">Restore Previous Purchases</span>
+        <div class="plan-row" onclick="activateVip('watersort_vip_lifetime')">
+          <div><strong>Alchemist VIP Lifetime</strong><small>One-Time Purchase • Forever Ad-Free</small></div>
+          <div class="plan-price" id="price_watersort_vip_lifetime">$9.99</div>
+        </div>
+        <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(6,18,26,0.55);border:1px solid rgba(251,191,36,0.25);font-size:10.5px;line-height:1.45;color:#cbd5e1;">
+          <strong>Subscription Terms:</strong> Payment will be charged to your Apple ID account at confirmation of purchase. Auto-renewable subscriptions (<em>Alchemist VIP Monthly</em>: 1 Month at <span id="term_monthly_price">$4.99/month</span>; <em>Alchemist VIP Weekly</em>: 1 Week at <span id="term_weekly_price">$2.99/week</span>) automatically renew unless canceled at least 24 hours before the end of the current billing period. Manage or cancel subscriptions anytime in your App Store Account Settings.
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin-top:10px;padding-top:4px;">
+          <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" onclick="openLegalUrl('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/'); return false;" style="color:#fde047;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">Terms of Use (EULA)</a>
+          <span style="color:#64748b;">•</span>
+          <a href="https://shehryarnoor.com/privacy-policy/" onclick="openLegalUrl('https://shehryarnoor.com/privacy-policy/'); return false;" style="color:#fde047;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">Privacy Policy</a>
+          <span style="color:#64748b;">•</span>
+          <span onclick="restorePurchases()" style="color:#fde68a;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">Restore Purchases</span>
         </div>
       </div>
     </div>
@@ -555,9 +562,9 @@
         <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lab</span></button>
         <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/></svg><span>10k Levels</span></button>
         <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none"/></svg><span>Coins / Ads</span></button>
-        <button class="nav-item active" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP $9.99</span></button>
+        <button class="nav-item active" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v2H3v-2zm0-2L5 7l5 4 2-6 2 6 5-4 2 9H3z"/></svg><span>VIP Pass</span></button>
       </div>
-      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;" onclick="activateVip('watersort_vip_lifetime')">Unlock $9.99</span></div>
+      <div class="admob-strip"><span><span class="ad-badge">AdMob</span>Footer Banner (320×50)</span><span style="color:#fde047;font-weight:800;" onclick="activateVip('watersort_vip_lifetime')">VIP Pass</span></div>
     </div>
   </div>
 
@@ -814,9 +821,42 @@ function applyVipState() {
       if (isNativeApp()) { el.style.background = 'transparent'; el.style.borderColor = 'transparent'; el.innerHTML = ''; el.style.height = '54px'; }
     }
   });
-  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Free` : '40 Coins');
-  document.getElementById('flaskSub').textContent = isVip ? 'VIP Free' : (coins >= 150 ? '150 Coins' : 'Video Ad');
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Left` : '40 Coins');
+  document.getElementById('flaskSub').textContent = isVip ? 'VIP Bonus' : (coins >= 150 ? '150 Coins' : 'Video Ad');
   sendNative('setVip', { isVip });
+}
+
+window.onNativeProductPrices = function(prices) {
+  if (!prices) return;
+  if (prices.watersort_vip_monthly) {
+    const el = document.getElementById('price_watersort_vip_monthly');
+    if (el) el.textContent = prices.watersort_vip_monthly + ' / mo';
+    const tm = document.getElementById('term_monthly_price');
+    if (tm) tm.textContent = prices.watersort_vip_monthly + '/month';
+  }
+  if (prices.watersort_vip_weekly) {
+    const el = document.getElementById('price_watersort_vip_weekly');
+    if (el) el.textContent = prices.watersort_vip_weekly + ' / wk';
+    const tw = document.getElementById('term_weekly_price');
+    if (tw) tw.textContent = prices.watersort_vip_weekly + '/week';
+  }
+  if (prices.watersort_vip_lifetime) {
+    const el = document.getElementById('price_watersort_vip_lifetime');
+    if (el) el.textContent = prices.watersort_vip_lifetime;
+  }
+  if (prices.watersort_coins_1000) {
+    const el = document.getElementById('price_watersort_coins_1000');
+    if (el) el.textContent = prices.watersort_coins_1000;
+  }
+  if (prices.watersort_coins_5000) {
+    const el = document.getElementById('price_watersort_coins_5000');
+    if (el) el.textContent = prices.watersort_coins_5000;
+  }
+};
+
+function openLegalUrl(url) {
+  if (sendNative('openUrl', { url })) return;
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function getLeagueMeta(tr) {
@@ -907,7 +947,8 @@ function loadLevel(lvl) {
   currentLevel = Math.max(1, Math.min(10000, lvl));
   localStorage.setItem('ws_level', String(currentLevel));
   const { arr, meta } = generateLevel(currentLevel);
-  flasks = arr; history = []; selected = null; extraUsed = false; hintPair = null; pourAnim = null;
+  flasks = arr; history = []; selected = null; undosLeft = 5; extraUsed = false; hintPair = null; pourAnim = null;
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : '5 Left';
   document.getElementById('lvlBadge').textContent = `Level ${currentLevel}`;
   document.getElementById('diffTag').textContent = meta.label;
   document.getElementById('homePlayBtn').innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg> PLAY LEVEL ${currentLevel}`;
@@ -1225,7 +1266,7 @@ function undoMove() {
     undosLeft--;
   }
   flasks = JSON.parse(history.pop());
-  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Free` : '40 Coins');
+  document.getElementById('undoSub').textContent = isVip ? 'Unlimited' : (undosLeft > 0 ? `${undosLeft} Left` : '40 Coins');
   selected = null;
 }
 
