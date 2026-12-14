@@ -814,6 +814,18 @@ window.onNativeCoinsGranted = function(amount) {
   toast(`+${amount} Coins Added!`);
 };
 function applyVipState() {
+  if (isNativeApp()) {
+    const pf = document.getElementById('phone');
+    if (pf) {
+      pf.style.maxWidth = 'none';
+      pf.style.maxHeight = 'none';
+      pf.style.width = '100vw';
+      pf.style.height = '100vh';
+      pf.style.border = 'none';
+      pf.style.borderRadius = '0';
+      pf.style.boxShadow = 'none';
+    }
+  }
   document.querySelectorAll('.admob-strip').forEach(el => {
     if (isVip) el.style.display = 'none';
     else {
