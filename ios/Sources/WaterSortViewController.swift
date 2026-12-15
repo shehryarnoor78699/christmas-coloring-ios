@@ -96,7 +96,7 @@ final class WaterSortViewController: UIViewController, WKScriptMessageHandler, W
                 }
                 if let data = try? JSONSerialization.data(withJSONObject: dict),
                    let json = String(data: data, encoding: .utf8) {
-                    self.webView.evaluateJavaScript("window.onNativeProductPrices && window.onNativeProductPrices(\(json))")
+                    self.webView.evaluateJavaScript("window.onNativeProductPrices && window.onNativeProductPrices(\(json))", completionHandler: nil)
                 }
             }
         }

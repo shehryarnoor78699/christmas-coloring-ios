@@ -8,15 +8,7 @@ workflows:
         - appstore_credentials
       xcode: latest
     scripts:
-      - name: 1. Build Android Release APK & AAB
-        script: |
-          cd android
-          gradle --version
-          gradle assembleRelease bundleRelease --no-daemon
-          mkdir -p ../build_android
-          cp app/build/outputs/apk/release/*.apk ../build_android/WaterSort-AlchemistLab-Android.apk || true
-          cp app/build/outputs/bundle/release/*.aab ../build_android/WaterSort-AlchemistLab-Android.aab || true
-      - name: 2. Install iOS Signing Certificate & Provisioning Profile
+      - name: 1. Install iOS Signing Certificate & Provisioning Profile
         script: |
           set -e
           printf "%s" "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode > /tmp/raw.p12
@@ -25,8 +17,10 @@ workflows:
           keychain initialize
           keychain add-certificates --certificate /tmp/mac_compat.p12 --certificate-password "$P12_PASSWORD"
           mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(/usr/bin/security cms -D -i profiles/WaterSortAlchemist_AppStore.mobileprovision))
+          cp profiles/WaterSortAlchemist_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
           cp profiles/WaterSortAlchemist_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
-      - name: 3. Build & Upload iOS IPA to App Store Connect
+      - name: 2. Build & Upload iOS IPA to App Store Connect
         script: |
           set -e
           command -v xcodegen >/dev/null 2>&1 || brew install xcodegen

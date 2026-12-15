@@ -9,7 +9,7 @@ on:
 jobs:
   build-and-publish-watersort-ios:
     name: Build, Sign & Upload WaterSort iOS IPA on Cloud Mac
-    runs-on: macos-latest
+    runs-on: macos-15-intel
 
     steps:
       - name: 1. Checkout Repository
