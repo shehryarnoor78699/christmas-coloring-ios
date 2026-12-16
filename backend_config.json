@@ -1,0 +1,13 @@
+{
+  "appName": "Coffee Jam Saga",
+  "iosBundleId": "com.shehryarnoor.coffeejamsaga.ios",
+  "androidPackage": "com.shehryarnoor.coffeejamsaga.android",
+  "androidMainActivity": "com.shehryarnoor.coffeejamsaga.android.MainActivity",
+  "deepLinkScheme": "coffeejamsaga",
+  "oracleWebSocketUrl": "wss://shehryarnoor.com/coffee-jam-ws",
+  "inviteLandingUrl": "https://shehryarnoor.com/coffee-jam/",
+  "facebookAppId": "2067967487250526",
+  "androidKeystorePath": "D:\\CoffeeJam-Keystore\\coffeejam_release.jks",
+  "androidKeyAlias": "coffeejam_key",
+  "facebookAndroidReleaseKeyHash": "kUWefTWkvK0VIDoKlLwCJ4YdMgA="
+}

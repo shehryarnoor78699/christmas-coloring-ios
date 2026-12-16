@@ -1,0 +1,15 @@
+{
+  "appName": "Coffee Jam Saga",
+  "android": {
+    "appId": "ca-app-pub-8208574341643012~6388183361",
+    "banner": "ca-app-pub-8208574341643012/2448938357",
+    "interstitial": "ca-app-pub-8208574341643012/5156001909",
+    "rewarded": "ca-app-pub-8208574341643012/7482782346"
+  },
+  "ios": {
+    "appId": "ca-app-pub-8208574341643012~4691958313",
+    "banner": "ca-app-pub-8208574341643012/3651348543",
+    "interstitial": "ca-app-pub-8208574341643012/9852639860",
+    "rewardedInterstitial": "ca-app-pub-8208574341643012/6085940199"
+  }
+}

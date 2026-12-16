@@ -1,0 +1,8 @@
+android/
+store_media/
+www/preview_assets/
+www/store_assets_preview.html
+*.jks
+*.apk
+*.aab
+.DS_Store

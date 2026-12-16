@@ -1,0 +1,2645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Coffee Jam Saga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  :root {
+    --wood-dark: #2c180c;
+    --wood-mid: #4e2c15;
+    --wood-light: #7c4a26;
+    --gold: #f59e0b;
+    --gold-hi: #fde68a;
+    --cream: #fffbeb;
+    --emerald: #10b981;
+  }
+  body {
+    background: #140b06;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; justify-content: center; align-items: center; min-height: 100vh; color: var(--cream);
+  }
+  .phone-frame {
+    width: 100%; max-width: 430px; height: 100vh; max-height: 880px;
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 14%, rgba(251, 191, 36, 0.24) 0%, transparent 48%),
+      radial-gradient(circle at 18% 72%, rgba(180, 83, 9, 0.22) 0%, transparent 44%),
+      radial-gradient(circle at 86% 66%, rgba(217, 119, 6, 0.18) 0%, transparent 42%),
+      linear-gradient(180deg, #1b0e07 0%, #321a0d 38%, #261309 74%, #140904 100%);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.85);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .phone-frame.theme-gold {
+    background:
+      radial-gradient(circle at 50% 10%, rgba(253, 224, 71, 0.32), transparent 48%),
+      linear-gradient(180deg, #271a07 0%, #4d330c 45%, #342107 100%);
+  }
+  .phone-frame.theme-kyoto {
+    background:
+      radial-gradient(circle at 50% 10%, rgba(110, 231, 183, 0.24), transparent 48%),
+      linear-gradient(180deg, #12291f 0%, #244734 45%, #162e22 100%);
+  }
+  .phone-frame.theme-paris {
+    background:
+      radial-gradient(circle at 50% 12%, rgba(244, 114, 182, 0.25), transparent 48%),
+      linear-gradient(180deg, #2a0a18 0%, #4c112a 45%, #1e0711 100%);
+  }
+  .phone-frame.gold-trays .order-tray {
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #b45309 100%) !important;
+    border-color: #fffbeb !important;
+  }
+  .avatar-dot.gold-frame {
+    box-shadow: 0 0 0 2.5px #fde047, 0 0 14px #f59e0b !important;
+  }
+  .chat-toggle-btn {
+    background: linear-gradient(180deg, #fbbf24, #b45309); border: 1.5px solid #fef08a;
+    border-radius: 9px; padding: 3px 8px; font-size: 10px; font-weight: 900; color: #271306;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .duel-chat-drawer {
+    display: none; margin: 0 12px 6px; padding: 8px;
+    background: rgba(24, 12, 5, 0.96); border: 2px solid #fbbf24; border-radius: 14px;
+    flex-direction: column; gap: 6px; box-shadow: 0 10px 26px rgba(0,0,0,0.7);
+  }
+  .duel-chat-drawer.open { display: flex; }
+  .emoji-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .emoji-btn {
+    background: linear-gradient(180deg, #4b2a14, #281408); border: 1.5px solid #d97706;
+    border-radius: 11px; padding: 5px 2px; cursor: pointer; text-align: center;
+    font-size: 20px; position: relative; transition: transform 0.12s;
+  }
+  .emoji-btn:active { transform: scale(0.9); }
+  .emoji-btn.locked-em { opacity: 0.58; border-style: dashed; }
+  .emoji-btn .lock-mini {
+    position: absolute; bottom: 1px; right: 3px; font-size: 9px; background: #1c0f07;
+    color: #fde047; border-radius: 4px; padding: 0 3px; font-weight: 900;
+  }
+  .quick-chats { display: flex; flex-wrap: wrap; gap: 5px; }
+  .qchat-chip {
+    background: rgba(251, 191, 36, 0.16); border: 1px solid #f59e0b; border-radius: 99px;
+    padding: 4px 9px; font-size: 10.5px; font-weight: 800; color: #fef3c7; cursor: pointer;
+  }
+  .floating-emote {
+    position: fixed; left: 50%; top: 36%; z-index: 99; pointer-events: none;
+    transform: translate(-50%, 0) scale(0.4); opacity: 0;
+    background: linear-gradient(180deg, rgba(66,35,14,0.96), rgba(28,14,6,0.96));
+    border: 2.5px solid #fde047; border-radius: 22px; padding: 8px 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.75), 0 0 26px rgba(251,191,36,0.7);
+    display: flex; align-items: center; gap: 8px;
+    animation: emotePop 1.6s cubic-bezier(.22,1.36,.36,1) forwards;
+  }
+  @keyframes emotePop {
+    0% { opacity: 0; transform: translate(-50%, 24px) scale(0.4) rotate(-8deg); }
+    20% { opacity: 1; transform: translate(-50%, 0) scale(1.15) rotate(3deg); }
+    75% { opacity: 1; transform: translate(-50%, -18px) scale(1.0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -52px) scale(0.9); }
+  }
+  @media (min-width: 500px) {
+    .phone-frame { border-radius: 36px; border: 4px solid #8c5830; height: min(880px, 95vh); }
+  }
+  .cafe-bokeh {
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(circle at 15% 18%, rgba(254, 240, 138, 0.14), transparent 16%),
+      radial-gradient(circle at 85% 22%, rgba(251, 191, 36, 0.12), transparent 18%),
+      radial-gradient(circle at 50% 50%, transparent 45%, rgba(20, 10, 4, 0.45) 100%);
+  }
+
+  .page {
+    position: relative; z-index: 4; flex: 1;
+    display: none; flex-direction: column; justify-content: space-between; overflow: hidden;
+  }
+  .page.active { display: flex; }
+
+  /* TOP HUD */
+  .top-hud {
+    padding: 12px 14px 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .hud-left { display: flex; align-items: center; gap: 7px; }
+  .circle-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #fcd34d, #b45309 72%, #78350f);
+    border: 2px solid #fef08a; color: #fffbeb; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.45);
+    display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 800;
+  }
+  .circle-btn:active { transform: scale(0.93); }
+  .circle-btn.gift-ico {
+    position: relative;
+    background: radial-gradient(circle at 32% 28%, #fef08a, #d97706 72%, #78350f);
+  }
+  .notif-dot {
+    position: absolute; top: -2px; right: -2px; width: 11px; height: 11px;
+    border-radius: 50%; background: #ef4444; border: 1.5px solid #fffbeb;
+    box-shadow: 0 0 8px #ef4444;
+  }
+  .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 10px; }
+  .day-tile {
+    background: linear-gradient(180deg, #4f2c14, #281408); border: 1.5px solid #c2782e;
+    border-radius: 12px; padding: 8px 4px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .day-tile.today { border: 2px solid #fde047; background: linear-gradient(180deg, #713f12, #3b1d08); box-shadow: 0 0 14px rgba(253,224,71,0.35); }
+  .day-tile small { font-size: 9.5px; font-weight: 800; color: #fcd34d; }
+  .day-tile strong { font-size: 11.5px; color: #fffbeb; }
+  .profile-pill {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    background: linear-gradient(180deg, #4b2a14, #2b1609);
+    border: 2px solid #f59e0b; border-radius: 22px; padding: 3px 10px 3px 4px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+  }
+  .avatar-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    border: 1.5px solid #fef3c7; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; color: #3b1c07;
+  }
+  .profile-meta { display: flex; flex-direction: column; line-height: 1.1; }
+  .profile-name { font-size: 11.5px; font-weight: 800; color: #fef3c7; }
+  .profile-sub { font-size: 9.5px; color: #fcd34d; font-weight: 700; }
+
+  .title-plaque {
+    background: linear-gradient(180deg, #693b1a, #3b1f0c);
+    border: 2px solid #f59e0b; border-radius: 14px; padding: 5px 14px;
+    text-align: center; box-shadow: 0 5px 12px rgba(0,0,0,0.5);
+  }
+  .title-plaque .t-main { font-size: 14px; font-weight: 900; color: #fef3c7; letter-spacing: 0.3px; }
+  .title-plaque .t-sub { font-size: 10px; font-weight: 700; color: #6ee7b7; }
+
+  .coin-pill {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    background: linear-gradient(180deg, #4b2a14, #261307);
+    border: 2px solid #fbbf24; border-radius: 22px; padding: 4px 10px 4px 5px;
+    font-weight: 900; font-size: 13px; color: #fef3c7;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .coin-orb {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 32% 28%, #fef9c3, #f59e0b 58%, #92400e 100%);
+    border: 1.5px solid #fef08a;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.75), 0 2px 6px rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .coin-orb svg { width: 15px; height: 15px; }
+  .circle-btn svg { width: 19px; height: 19px; }
+  .nav-item svg { width: 20px; height: 20px; margin-bottom: 1px; }
+  .b-ico { height: 22px; display: flex; align-items: center; justify-content: center; }
+  .b-ico svg { width: 20px; height: 20px; }
+  .mode-icon-box {
+    width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+    background: rgba(0,0,0,0.22); border: 1.5px solid rgba(255,255,255,0.3);
+    display: flex; align-items: center; justify-content: center; margin-right: 11px;
+  }
+  .mode-icon-box svg { width: 21px; height: 21px; }
+  .mode-left { display: flex; align-items: center; }
+
+  /* FLAGSHIP MODERN HOME PAGE */
+  .home-center {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 4px 16px 10px; text-align: center; gap: 8px; min-height: 0;
+  }
+  .home-top-strip {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .live-online-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(15, 23, 42, 0.72); border: 1.5px solid rgba(52, 211, 153, 0.65);
+    border-radius: 999px; padding: 4px 11px; font-size: 10.5px; font-weight: 800; color: #a7f3d0;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #34d399;
+    box-shadow: 0 0 8px #34d399; animation: pulseDot 1.6s infinite;
+  }
+  @keyframes pulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+  .daily-gift-btn {
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+    background: linear-gradient(180deg, #fbbf24, #d97706); border: 1.5px solid #fef08a;
+    border-radius: 999px; padding: 4px 11px; font-size: 10.5px; font-weight: 900; color: #271306;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+    animation: giftBounce 2.2s ease-in-out infinite;
+  }
+  @keyframes giftBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+
+  .hero-stage {
+    width: 100%; position: relative;
+    background: linear-gradient(180deg, rgba(44, 24, 12, 0.78), rgba(26, 13, 6, 0.88));
+    border: 2px solid rgba(251, 191, 36, 0.55); border-radius: 26px;
+    padding: 14px 14px 12px;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,240,200,0.25);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .hero-crest-row { display: flex; align-items: center; gap: 12px; width: 100%; }
+  .hero-icon-wrap {
+    position: relative; width: 96px; height: 96px; border-radius: 24px; flex-shrink: 0;
+    border: 3px solid #fde68a; overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6), 0 0 22px rgba(251, 191, 36, 0.32);
+  }
+  .hero-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-text-col { flex: 1; text-align: left; }
+  .saga-kicker {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: linear-gradient(90deg, #b91c1c, #ea580c);
+    border: 1.5px solid #fef08a; border-radius: 99px; padding: 2px 10px;
+    font-size: 9.5px; font-weight: 900; letter-spacing: 0.9px; color: #fffbeb;
+    box-shadow: 0 3px 8px rgba(185, 28, 28, 0.55); margin-bottom: 5px;
+  }
+  .game-logo {
+    font-family: "Trebuchet MS", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
+    font-size: 26px; font-weight: 900; line-height: 1.02; letter-spacing: -0.4px;
+    background: linear-gradient(180deg, #fffbeb 0%, #fde047 46%, #f59e0b 78%, #b45309 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 0 #451a03) drop-shadow(0 6px 12px rgba(0,0,0,0.75));
+  }
+  .game-logo-sub {
+    font-size: 10.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+    color: #fcd34d; margin-top: 2px; opacity: 0.92;
+  }
+  .league-chip {
+    margin-top: 6px; display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(180deg, rgba(66, 36, 15, 0.95), rgba(30, 15, 6, 0.95));
+    border: 1.5px solid #fbbf24; border-radius: 99px;
+    padding: 4px 11px; font-size: 11px; font-weight: 900; color: #fef3c7;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .chest-progress-box {
+    width: 100%; margin-top: 6px; padding: 8px 11px; border-radius: 15px;
+    background: linear-gradient(180deg, rgba(36, 18, 8, 0.9), rgba(18, 9, 4, 0.94));
+    border: 1.5px solid rgba(253, 224, 71, 0.42);
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .chest-bar-wrap { flex: 1; }
+  .chest-bar-top { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 900; color: #fef3c7; margin-bottom: 5px; }
+  .chest-track { width: 100%; height: 9px; border-radius: 99px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.14); overflow: hidden; }
+  .chest-fill { height: 100%; width: 60%; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, #fde047, #34d399); box-shadow: 0 0 10px rgba(52,211,153,0.65); }
+
+  /* 2-TIER ACTION ARENA: HERO PLAY BUTTON + SIDE-BY-SIDE 1v1 CARDS */
+  .action-arena { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+  .hero-play-btn {
+    width: 100%; border-radius: 22px; padding: 15px 18px; cursor: pointer;
+    background: linear-gradient(180deg, #34d399 0%, #10b981 55%, #047857 100%);
+    border: 2.5px solid #a7f3d0;
+    box-shadow: 0 7px 0 #065f46, 0 14px 28px rgba(4, 120, 87, 0.55);
+    color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px;
+    position: relative; overflow: hidden; transition: transform 0.1s;
+  }
+  .hero-play-btn::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 45%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), transparent); pointer-events: none;
+  }
+  .hero-play-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 #065f46, 0 6px 14px rgba(4, 120, 87, 0.5); }
+  .hero-play-btn .play-main { font-size: 19px; font-weight: 900; letter-spacing: 0.6px; text-shadow: 0 2px 4px rgba(0,0,0,0.35); }
+  .hero-play-btn .play-sub { font-size: 10.5px; font-weight: 800; color: #d1fae5; display: block; margin-top: 1px; }
+
+  .multi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+  .multi-card {
+    border-radius: 20px; padding: 12px 10px; cursor: pointer; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    position: relative; overflow: hidden; color: #fff; transition: transform 0.1s;
+  }
+  .multi-card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 42%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.22), transparent); pointer-events: none;
+  }
+  .multi-card:active { transform: translateY(2px); }
+  .multi-card.arena {
+    background: linear-gradient(180deg, #f59e0b 0%, #c2650c 60%, #7c3808 100%);
+    border: 2px solid #fde68a; box-shadow: 0 5px 0 #592504, 0 10px 20px rgba(180, 83, 9, 0.45);
+  }
+  .multi-card.friend {
+    background: linear-gradient(180deg, #9a5b2c 0%, #6b3b18 60%, #44220b 100%);
+    border: 2px solid #fcd34d; box-shadow: 0 5px 0 #2c1405, 0 10px 20px rgba(74, 38, 12, 0.5);
+  }
+  .spark-dot {
+    position: fixed; z-index: 98; width: 8px; height: 8px; border-radius: 50%;
+    pointer-events: none; box-shadow: 0 0 10px #fef08a;
+    transition: transform 0.48s cubic-bezier(.16,.84,.44,1), opacity 0.48s ease;
+  }
+  .spark-ring {
+    position: fixed; z-index: 96; width: 24px; height: 24px; border-radius: 50%;
+    border: 3px solid #fef08a; box-shadow: 0 0 18px #fbbf24; pointer-events: none;
+    transform: translate(-50%,-50%) scale(0.4); opacity: 1;
+    transition: transform 0.42s ease-out, opacity 0.42s ease-out;
+  }
+  .mc-icon {
+    width: 36px; height: 36px; border-radius: 12px; background: rgba(0,0,0,0.22);
+    border: 1.5px solid rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center;
+  }
+  .mc-icon svg { width: 20px; height: 20px; }
+  .mc-title { font-size: 13.5px; font-weight: 900; letter-spacing: 0.3px; }
+  .mc-sub { font-size: 10px; font-weight: 700; opacity: 0.92; }
+
+  /* BOTTOM DOCK & ADMOB FOOTER */
+  .nav-dock {
+    margin: 0 12px 6px; padding: 5px;
+    background: linear-gradient(180deg, #4b2a14, #281408);
+    border: 2px solid #c2782e; border-radius: 18px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+  }
+  .nav-item {
+    background: transparent; border: 1.5px solid transparent; border-radius: 12px;
+    padding: 7px 4px; color: #fcd34d; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 10.5px; font-weight: 800;
+  }
+  .nav-item.active {
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    border-color: #fef3c7; color: #2c1406;
+  }
+  .admob-strip {
+    height: 46px; margin: 0 12px 8px; border-radius: 10px;
+    background: rgba(20, 11, 5, 0.9); border: 1.5px dashed rgba(251, 191, 36, 0.45);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+    font-size: 11px; color: #d6d3d1;
+  }
+  .ad-tag {
+    background: #fbbf24; color: #1c1917; font-weight: 900; font-size: 9.5px;
+    padding: 2px 6px; border-radius: 5px; margin-right: 6px;
+  }
+
+  /* SPLIT-SCREEN LIVE 1v1 OPPONENT MINI-BOARD + ATTACK BOLTS */
+  .duel-bar {
+    display: none; margin: 2px 12px 5px; padding: 7px 9px;
+    background: linear-gradient(180deg, #3b1c0b, #1d0d05);
+    border: 2px solid #f59e0b; border-radius: 16px;
+    flex-direction: column; gap: 6px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.55);
+  }
+  .duel-bar.show { display: flex; }
+  .duel-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .duel-side { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .duel-side.right { align-items: flex-end; text-align: right; }
+  .duel-name { font-size: 11px; font-weight: 900; color: #fef3c7; }
+  .duel-score-num { font-size: 13px; font-weight: 900; color: #fde047; }
+  .duel-timer {
+    background: linear-gradient(180deg, #dc2626, #7f1d1d); border: 2px solid #fde68a;
+    border-radius: 10px; padding: 4px 10px; font-size: 13px; font-weight: 900; color: #fef08a;
+    box-shadow: 0 0 12px rgba(239,68,68,0.45);
+  }
+  .rival-live-stage {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(15, 7, 3, 0.72); border: 1.5px solid rgba(248, 113, 113, 0.45);
+    border-radius: 12px; padding: 5px 8px;
+  }
+  .rival-mini-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
+  }
+  .rival-mini-dot {
+    width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4);
+    transition: transform 0.2s, opacity 0.2s;
+  }
+  .rival-mini-dot.cleared { opacity: 0.14; transform: scale(0.55); }
+  .rival-mini-trays { display: flex; gap: 4px; align-items: center; }
+  .rival-tray-chip {
+    background: linear-gradient(180deg, #cfa678, #9c6f41); border: 1px solid #fde68a;
+    border-radius: 7px; padding: 2px 6px; font-size: 9.5px; font-weight: 900; color: #271306;
+  }
+  .attack-bolt {
+    position: fixed; left: 50%; z-index: 99; pointer-events: none;
+    padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff;
+    background: linear-gradient(90deg, #ef4444, #f59e0b); border: 2px solid #fef08a;
+    box-shadow: 0 0 22px rgba(245,158,11,0.9);
+    transform: translate(-50%, 0); transition: top 0.55s cubic-bezier(.22,.8,.28,1), opacity 0.55s ease;
+  }
+
+  #playPage::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, rgba(36, 18, 8, 0.58) 0%, rgba(14, 7, 3, 0.88) 100%);
+  }
+  #playPage > * { position: relative; z-index: 2; }
+  /* ORDER TRAYS SHELF — LUMINOUS 3D CARDBOARD CARRIERS WITH BIG GLOWING WELLS */
+  .orders-shelf {
+    margin: 2px 10px 6px; padding: 7px 8px 9px;
+    background: linear-gradient(180deg, rgba(28, 14, 6, 0.94), rgba(46, 24, 10, 0.94));
+    border: 2px solid #e09f3e; border-radius: 18px;
+    box-shadow: inset 0 4px 16px rgba(0,0,0,0.65), 0 8px 18px rgba(0,0,0,0.55);
+  }
+  .shelf-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10px; font-weight: 900; color: #fef08a; margin-bottom: 5px; padding: 0 4px;
+    letter-spacing: 0.6px;
+  }
+  .trays-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .order-tray {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255, 248, 225, 0.45), transparent 58%),
+      linear-gradient(180deg, #e7c598 0%, #c89b66 52%, #9a6c3c 100%);
+    border: 2px solid #fae5c3; border-radius: 15px; padding: 5px 4px 7px;
+    box-shadow:
+      inset 0 2px 3px rgba(255,255,255,0.55),
+      inset 0 -6px 0 rgba(86, 51, 20, 0.62),
+      0 8px 16px rgba(0,0,0,0.6);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    position: relative; transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), box-shadow 0.25s ease;
+  }
+  .order-tray.hit-glow {
+    transform: scale(1.06);
+    box-shadow: 0 0 28px rgba(253, 224, 71, 0.95), inset 0 0 16px rgba(255,255,255,0.7);
+  }
+  .order-tray::after {
+    content: ''; position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%);
+    width: 11px; height: 11px; border-radius: 4px;
+    background: linear-gradient(145deg, #f3d7b0, #8f6234);
+    border: 1px solid rgba(255,245,220,0.55);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45); pointer-events: none;
+  }
+  .tray-label {
+    font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px;
+    padding: 2px 8px; border-radius: 99px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.38);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.38);
+  }
+  .tray-slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%; justify-items: center; }
+  .tray-slot {
+    width: 42px; height: 39px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 60%, #241005 0%, #4b2710 62%, #926032 100%);
+    border: 2px solid rgba(255, 236, 200, 0.58);
+    box-shadow: inset 0 5px 9px rgba(0,0,0,0.8), 0 0 8px rgba(253, 224, 71, 0.18);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .tray-slot.filled {
+    border-color: #fde047;
+    box-shadow: inset 0 3px 6px rgba(0,0,0,0.5), 0 0 14px rgba(253,224,71,0.85);
+  }
+
+  /* HOLDING COASTER BAR */
+  .holding-wrap {
+    margin: 0 12px 6px; padding: 6px 8px;
+    background: linear-gradient(180deg, rgba(32, 17, 8, 0.9), rgba(20, 10, 5, 0.94));
+    border: 2px solid #a16207; border-radius: 14px;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .hold-slot {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: radial-gradient(circle at 50% 55%, rgba(130, 82, 42, 0.42), rgba(34, 18, 8, 0.88));
+    border: 1.5px solid rgba(251, 191, 36, 0.32);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .hold-slot.locked {
+    border-style: dashed; border-color: #fbbf24; cursor: pointer;
+    flex-direction: column; font-size: 9px; font-weight: 800; color: #fde68a;
+  }
+
+  /* COUNTER GRID (MAIN BOARD — 100% ZERO-CLIP RESPONSIVE FIT) */
+  .board-wrap {
+    flex: 1; min-height: 0; margin: 0 12px 6px; padding: 8px 10px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255, 224, 178, 0.1), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(255,220,170,0.035) 0px, rgba(255,220,170,0.035) 2px, transparent 2px, transparent 24px),
+      linear-gradient(180deg, rgba(96, 56, 28, 0.84), rgba(58, 32, 14, 0.92));
+    border: 2.5px solid #c2782e; border-radius: 18px;
+    box-shadow: inset 0 6px 18px rgba(0,0,0,0.5), 0 6px 14px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+  }
+  .cup-grid {
+    display: grid; gap: 6px; width: 100%; height: 100%; max-width: 370px;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    justify-items: center; align-items: center;
+  }
+  .cup-cell {
+    width: 100%; height: 100%; max-width: 74px; max-height: 74px;
+    border-radius: 15px;
+    background: radial-gradient(circle at 50% 65%, rgba(26, 13, 6, 0.36), rgba(26, 13, 6, 0.16));
+    border: 1.5px solid rgba(253, 230, 138, 0.14);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .cup-cell.has-cup { cursor: pointer; }
+  .cup-cell.open-cup {
+    border-color: rgba(253, 224, 71, 0.72);
+    background: radial-gradient(circle at 50% 60%, rgba(251, 191, 36, 0.18), rgba(26, 13, 6, 0.24));
+    box-shadow: 0 0 14px rgba(251, 191, 36, 0.25);
+  }
+  .cup-cell.blocked-cup { opacity: 0.72; filter: brightness(0.76) saturate(0.8); cursor: not-allowed; }
+  .cup-stack-badge {
+    position: absolute; top: 2px; right: 3px; z-index: 4;
+    background: linear-gradient(180deg, #3b1e0c, #1c0e05);
+    border: 1.5px solid #fde68a; color: #fef08a;
+    font-size: 9.5px; font-weight: 900; border-radius: 99px; padding: 0px 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.6);
+  }
+
+  /* REALISTIC LARGE 3D COFFEE CUP COMPONENT */
+  .cup-3d {
+    width: 66px; height: 72px; max-width: 98%; max-height: 98%;
+    position: relative; transition: transform 0.14s ease;
+    filter: drop-shadow(0 7px 7px rgba(0,0,0,0.65));
+  }
+  .cup-cell.open-cup:hover .cup-3d { transform: translateY(-3px) scale(1.06); }
+  .cup-cell.open-cup:active .cup-3d { transform: scale(0.92); }
+  .cup-3d.mini { width: 35px; height: 37px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5)); }
+  .cup-3d.hold { width: 42px; height: 45px; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.55)); }
+
+  .flying-cup {
+    position: fixed; z-index: 95; pointer-events: none;
+    transition: left 0.34s cubic-bezier(.22,.85,.32,1), top 0.34s cubic-bezier(.15,.9,.28,1), transform 0.34s ease;
+  }
+  @keyframes steamDrift {
+    0% { opacity: 0; transform: translateY(3px) scaleX(0.9); }
+    45% { opacity: 0.65; }
+    100% { opacity: 0; transform: translateY(-9px) scaleX(1.15); }
+  }
+  .steam-path { animation: steamDrift 2.2s ease-in-out infinite; transform-origin: center; }
+
+  .float-score {
+    position: absolute; z-index: 40; pointer-events: none;
+    font-size: 16px; font-weight: 900; color: #fef08a;
+    text-shadow: 0 2px 6px #000; animation: floatUp 0.85s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+    100% { opacity: 0; transform: translate(-50%, -44px) scale(1.15); }
+  }
+
+  /* COMPACT ICON-ONLY 3D BOOSTERS (MAXIMIZES BOARD & CUP SIZE!) */
+  .booster-row {
+    margin: 0 26px 5px; display: flex; justify-content: center; gap: 14px;
+  }
+  .booster-btn {
+    width: 72px; height: 46px; border-radius: 15px; padding: 4px;
+    color: #fffbeb; cursor: pointer; text-align: center; position: relative; overflow: visible;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.1s;
+  }
+  .booster-btn::before {
+    content: ''; position: absolute; left: 2px; right: 2px; top: 2px; height: 40%; border-radius: 12px 12px 6px 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.3), transparent); pointer-events: none;
+  }
+  .booster-btn:active { transform: translateY(2px) scale(0.94); }
+  .booster-btn.b-slot {
+    background: linear-gradient(180deg, #10b981 0%, #059669 60%, #065f46 100%);
+    border: 2px solid #a7f3d0; box-shadow: 0 3px 0 #064e3b, 0 6px 12px rgba(4,120,87,0.45);
+  }
+  .booster-btn.b-shuffle {
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 60%, #92400e 100%);
+    border: 2px solid #fef08a; box-shadow: 0 3px 0 #78350f, 0 6px 12px rgba(180,83,9,0.45);
+  }
+  .booster-btn.b-magnet {
+    background: linear-gradient(180deg, #ec4899 0%, #be185d 60%, #831843 100%);
+    border: 2px solid #fbcfe8; box-shadow: 0 3px 0 #500724, 0 6px 12px rgba(190,24,93,0.45);
+  }
+  .b-ico { display: flex; align-items: center; justify-content: center; }
+  .b-ico svg { width: 22px; height: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.4)); }
+  .b-cost {
+    position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; font-weight: 900; color: #fef08a; background: #1c0f07;
+    border: 1px solid #fbbf24; border-radius: 99px; padding: 0px 6px; white-space: nowrap;
+  }
+  .turn-pill {
+    padding: 3px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 900;
+    letter-spacing: 0.4px; color: #fff;
+  }
+  .turn-pill.yours { background: linear-gradient(90deg, #10b981, #059669); box-shadow: 0 0 12px rgba(16,185,129,0.75); }
+  .turn-pill.rival { background: linear-gradient(90deg, #ef4444, #b91c1c); box-shadow: 0 0 12px rgba(239,68,68,0.75); }
+
+  /* SHOP & VIP VISUAL CARDS */
+  .shop-hero {
+    background: linear-gradient(135deg, #5c3317, #2c1508);
+    border: 2px solid #f59e0b; border-radius: 18px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .shop-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .pack-card {
+    background: linear-gradient(180deg, #5b3216 0%, #31190a 100%);
+    border: 2px solid #d97706; border-radius: 16px; padding: 12px 10px;
+    text-align: center; position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.45);
+  }
+  .pack-card.featured { border-color: #fde047; background: linear-gradient(180deg, #713f12 0%, #3b1d08 100%); }
+  .pack-ribbon {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(90deg, #dc2626, #f59e0b); color: #fff;
+    font-size: 9px; font-weight: 900; padding: 2px 8px; border-radius: 99px;
+    border: 1px solid #fef08a; white-space: nowrap;
+  }
+  .pack-art {
+    width: 58px; height: 58px; border-radius: 16px;
+    background: radial-gradient(circle, rgba(251,191,36,0.28), rgba(20,10,4,0.65));
+    border: 1.5px solid rgba(253,224,71,0.45);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pack-title { font-size: 13px; font-weight: 900; color: #fef3c7; }
+  .pack-sub { font-size: 10px; color: #fcd34d; font-weight: 700; }
+  .theme-swatch {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    border: 2px solid #fde68a; display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+  }
+
+  /* LUXURY VIP PASS DESIGN */
+  .vip-banner-card {
+    background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.34), transparent 60%), linear-gradient(180deg, #5c3a0d 0%, #261506 100%);
+    border: 2.5px solid #fde047; border-radius: 22px; padding: 16px 14px; text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6), 0 0 24px rgba(251,191,36,0.22);
+  }
+  .vip-crown-emblem {
+    width: 66px; height: 66px; margin: 0 auto 8px; border-radius: 20px;
+    background: radial-gradient(circle at 35% 25%, #fef08a, #d97706 70%, #78350f);
+    border: 2.5px solid #fffbeb; box-shadow: 0 8px 20px rgba(245,158,11,0.5);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .vip-perks-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 12px 0 14px; text-align: left; }
+  .vip-perk {
+    background: rgba(15, 23, 42, 0.52); border: 1px solid rgba(253,224,71,0.35);
+    border-radius: 12px; padding: 7px 9px; display: flex; align-items: center; gap: 7px;
+    font-size: 10.5px; font-weight: 800; color: #fef3c7;
+  }
+  .vip-tier {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(180deg, #523012, #2b1607);
+    border: 1.5px solid #d97706; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px; text-align: left;
+    position: relative;
+  }
+  .vip-tier.popular { border: 2px solid #fde047; background: linear-gradient(180deg, #6b3f10, #351c07); }
+  .vip-tier h3 { font-size: 13.5px; color: #fef3c7; }
+  .vip-tier small { font-size: 10.5px; color: #fde68a; display: block; margin-top: 1px; }
+  .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .share-btn {
+    padding: 9px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 900; color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.35); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .share-btn.wa { background: linear-gradient(180deg, #22c55e, #15803d); }
+  .share-btn.fb { background: linear-gradient(180deg, #2563eb, #1d4ed8); }
+  .cup-cell.deco-cell { background: transparent; border-color: transparent; pointer-events: none; }
+  /* CARDS & SCROLL PAGES (LEVELS / SHOP / VIP) */
+  .scroll-body { flex: 1; overflow-y: auto; padding: 6px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .panel-card {
+    background: linear-gradient(180deg, rgba(46, 25, 12, 0.92), rgba(28, 14, 6, 0.95));
+    border: 2px solid #c2782e; border-radius: 18px; padding: 14px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  }
+  .panel-card h2 { font-size: 16px; color: #fef3c7; margin-bottom: 4px; font-family: Georgia, serif; }
+  .panel-card p.sub { font-size: 12px; color: #e7e5e4; margin-bottom: 10px; line-height: 1.4; }
+
+  .range-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .range-tab {
+    background: linear-gradient(180deg, #5a3216, #351b0b); border: 1.5px solid #d97706;
+    border-radius: 12px; padding: 8px; color: #fef3c7; cursor: pointer; text-align: left;
+  }
+  .range-tab.active { background: linear-gradient(180deg, #f59e0b, #b45309); color: #1c1917; border-color: #fef08a; }
+  .range-tab strong { display: block; font-size: 12.5px; }
+  .range-tab span { font-size: 10px; opacity: 0.88; font-weight: 700; }
+
+  .lvl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .lvl-tile {
+    aspect-ratio: 1; border-radius: 12px; border: 1.5px solid #c2782e;
+    background: linear-gradient(180deg, #4b2a14, #281408); color: #fef3c7;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-weight: 900; font-size: 13px;
+  }
+  .lvl-tile.current { background: linear-gradient(180deg, #34d399, #059669); border-color: #a7f3d0; }
+  .lvl-tile.locked { opacity: 0.45; cursor: not-allowed; }
+  .lvl-tile small { font-size: 9px; font-weight: 700; opacity: 0.85; }
+
+  .offer-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: linear-gradient(180deg, #583116, #351b0b);
+    border: 1.5px solid #d97706; border-radius: 14px; padding: 11px 12px; margin-bottom: 8px;
+  }
+  .offer-row:last-child { margin-bottom: 0; }
+  .offer-row h3 { font-size: 13.5px; color: #fef3c7; }
+  .offer-row small { font-size: 11px; color: #fde68a; display: block; margin-top: 2px; }
+  .buy-btn {
+    background: linear-gradient(180deg, #34d399, #059669); border: 1.5px solid #a7f3d0;
+    color: #fff; font-weight: 900; font-size: 12px; padding: 8px 13px; border-radius: 11px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .buy-btn.gold { background: linear-gradient(180deg, #fbbf24, #d97706); border-color: #fef08a; color: #271306; }
+
+  .legal-box {
+    background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 12px; padding: 10px; font-size: 10.5px; color: #e2e8f0; line-height: 1.45;
+  }
+  .legal-links {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 10px;
+    font-size: 11.5px; font-weight: 800;
+  }
+  .legal-links a { color: #fde047; text-decoration: underline; cursor: pointer; }
+
+  /* MODALS & TOAST */
+  .modal-bg {
+    position: absolute; inset: 0; z-index: 60; background: rgba(10, 5, 2, 0.82);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 340px; text-align: center;
+    background: linear-gradient(180deg, #4b2a14, #261307);
+    border: 2.5px solid #fbbf24; border-radius: 22px; padding: 20px 18px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+  }
+  .modal-card h2 { font-family: Georgia, serif; font-size: 21px; color: #fef08a; margin-bottom: 6px; }
+  .modal-card p { font-size: 13px; color: #e7e5e4; margin-bottom: 14px; line-height: 1.45; }
+  .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+  .cta-btn {
+    width: 100%; padding: 12px; border-radius: 14px; font-weight: 900; font-size: 14px; cursor: pointer;
+    background: linear-gradient(180deg, #34d399, #059669); border: 2px solid #a7f3d0; color: #fff;
+  }
+  .cta-btn.secondary { background: linear-gradient(180deg, #64748b, #334155); border-color: #cbd5e1; }
+  .cta-btn.fb { background: linear-gradient(180deg, #2563eb, #1d4ed8); border-color: #93c5fd; }
+  .cta-btn.apple { background: #111827; border-color: #9ca3af; }
+  .code-input {
+    width: 100%; padding: 11px; border-radius: 12px; border: 2px solid #f59e0b;
+    background: #1c0f07; color: #fef3c7; font-size: 18px; font-weight: 900;
+    text-align: center; letter-spacing: 5px; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .toast {
+    position: absolute; top: 64px; left: 50%; transform: translateX(-50%); z-index: 80;
+    background: rgba(20, 11, 5, 0.96); border: 1.5px solid #fbbf24; color: #fef08a;
+    padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  /* ROYAL MATCH / CANDY CRUSH CELEBRATION CALLOUTS & CONFETTI */
+  .callout-banner {
+    position: fixed; left: 50%; top: 44%; transform: translate(-50%, -50%) scale(0.3);
+    z-index: 99; pointer-events: none; text-align: center;
+    font-family: Georgia, "Palatino Linotype", serif;
+    font-size: 32px; font-weight: 900; letter-spacing: 1px;
+    color: #fef08a; -webkit-text-stroke: 1.5px #78350f;
+    text-shadow: 0 6px 18px rgba(0,0,0,0.8), 0 0 28px rgba(251,191,36,0.95);
+    opacity: 0; animation: calloutPop 1.15s cubic-bezier(.22,1.38,.36,1) forwards;
+  }
+  @keyframes calloutPop {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.35) rotate(-6deg); }
+    24% { opacity: 1; transform: translate(-50%, -50%) scale(1.16) rotate(2deg); }
+    72% { opacity: 1; transform: translate(-50%, -54%) scale(1.0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, -72%) scale(1.12); }
+  }
+  .confetti-piece {
+    position: fixed; z-index: 97; width: 9px; height: 14px; border-radius: 3px; pointer-events: none;
+    transition: transform 0.95s cubic-bezier(.14,.78,.32,1), opacity 0.95s ease;
+  }
+  .flying-coin-ui {
+    position: fixed; z-index: 99; width: 26px; height: 26px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 32% 28%, #fef9c3, #f59e0b 58%, #92400e 100%);
+    border: 1.5px solid #fef08a; box-shadow: 0 4px 12px rgba(245,158,11,0.7);
+    display: flex; align-items: center; justify-content: center;
+    transition: left 0.65s cubic-bezier(.22,.82,.25,1), top 0.65s cubic-bezier(.35,.05,.25,1), transform 0.65s ease, opacity 0.2s ease;
+  }
+
+  /* ROYAL MATCH 3-STAR VICTORY MODAL */
+  .win-modal-card {
+    width: 100%; max-width: 350px; text-align: center; position: relative;
+    background: radial-gradient(circle at 50% 0%, rgba(253,224,71,0.34), transparent 55%), linear-gradient(180deg, #5c3314 0%, #241106 100%);
+    border: 3px solid #fde047; border-radius: 26px; padding: 26px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85), 0 0 36px rgba(251,191,36,0.28);
+  }
+  .win-ribbon {
+    display: inline-block; margin-top: -44px; margin-bottom: 10px;
+    background: linear-gradient(180deg, #ef4444, #991b1b);
+    border: 2.5px solid #fef08a; border-radius: 999px; padding: 7px 26px;
+    font-family: Georgia, serif; font-size: 16px; font-weight: 900; color: #fef08a;
+    letter-spacing: 0.8px; box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+  }
+  .win-stars-row { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 2px 0 10px; height: 64px; }
+  .win-star-svg {
+    width: 48px; height: 48px; opacity: 0; transform: scale(0) rotate(-30deg);
+    filter: drop-shadow(0 0 14px rgba(253,224,71,0.9));
+  }
+  .win-star-svg.center { width: 62px; height: 62px; }
+  .modal-bg.open .win-star-svg.s1 { animation: starBurst 0.5s cubic-bezier(.34,1.56,.64,1) 0.1s forwards; }
+  .modal-bg.open .win-star-svg.s2 { animation: starBurst 0.55s cubic-bezier(.34,1.56,.64,1) 0.32s forwards; }
+  .modal-bg.open .win-star-svg.s3 { animation: starBurst 0.5s cubic-bezier(.34,1.56,.64,1) 0.54s forwards; }
+  @keyframes starBurst {
+    0% { opacity: 0; transform: scale(0) rotate(-35deg); }
+    65% { opacity: 1; transform: scale(1.28) rotate(8deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  .win-league-box {
+    background: rgba(15, 23, 42, 0.58); border: 1.5px solid rgba(253,224,71,0.45);
+    border-radius: 15px; padding: 9px 12px; margin-bottom: 10px; text-align: left;
+  }
+  .win-league-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 900; color: #fef3c7; }
+  .win-rank-pill { background: #059669; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 99px; }
+  .win-reward-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .win-stat-pill {
+    background: rgba(251,191,36,0.16); border: 1.5px solid #fbbf24; border-radius: 13px;
+    padding: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 13.5px; font-weight: 900; color: #fef08a;
+  }
+  .cup-cell.iced-cup::after {
+    content: '❄'; position: absolute; inset: 4px; border-radius: 12px; z-index: 5;
+    background: rgba(186, 230, 253, 0.34); border: 2px solid rgba(224, 242, 254, 0.85);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; color: #e0f2fe;
+    text-shadow: 0 2px 6px #0284c7; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame" id="phone">
+  <div class="cafe-bokeh"></div>
+  <div class="toast" id="toast"></div>
+
+  <!-- PAGE 1: HOME LOBBY -->
+  <div class="page active" id="homePage">
+    <div class="top-hud">
+      <div class="hud-left">
+        <div class="profile-pill" onclick="openModal('loginModal')">
+          <div class="avatar-dot" id="avatarLetter">G</div>
+          <div class="profile-meta">
+            <span class="profile-name" id="playerName">Guest Barista</span>
+            <span class="profile-sub" id="loginBadge">Tap to Sign In</span>
+          </div>
+        </div>
+        <button class="circle-btn sound-toggle-btn" onclick="toggleSound()" title="Sound & Music"></button>
+        <button class="circle-btn gift-ico" onclick="showPage('rewardsPage')" title="Daily Gifts & Reward Chest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0h6zm0 0c2-3 6-3 6 0h-6z"/></svg>
+          <span class="notif-dot" id="giftNotifDot"></span>
+        </button>
+      </div>
+      <div class="coin-pill" onclick="showPage('shopPage')">
+        <div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div>
+        <span class="coin-val">200</span>
+      </div>
+    </div>
+
+    <div class="home-center" style="justify-content:center;gap:18px;">
+      <div class="hero-stage" style="padding:18px 16px;">
+        <div class="hero-crest-row">
+          <div class="hero-icon-wrap" style="width:104px;height:104px;">
+            <img src="app_icon.jpg" alt="Coffee Jam Saga" />
+          </div>
+          <div class="hero-text-col">
+            <span class="saga-kicker">5,000+ LEVELS • LIVE 1v1</span>
+            <svg viewBox="0 0 240 62" style="width:100%;max-width:215px;height:auto;display:block;overflow:visible;margin:2px 0 3px;">
+              <defs>
+                <linearGradient id="logoGold" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fffef5"/>
+                  <stop offset="35%" stop-color="#fef08a"/>
+                  <stop offset="68%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="logoCream" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="60%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <filter id="logoShadow" x="-15%" y="-15%" width="130%" height="145%">
+                  <feDropShadow dx="0" dy="4" stdDeviation="2.2" flood-color="#1a0902" flood-opacity="0.9"/>
+                </filter>
+              </defs>
+              <text x="2" y="32" font-family="'Fredoka','Trebuchet MS',sans-serif" font-weight="700" font-size="31" fill="#3b1605" stroke="#240c02" stroke-width="6.5" stroke-linejoin="round">COFFEE JAM</text>
+              <text x="2" y="29" font-family="'Fredoka','Trebuchet MS',sans-serif" font-weight="700" font-size="31" fill="url(#logoGold)" stroke="#5c2408" stroke-width="2" stroke-linejoin="round" filter="url(#logoShadow)">COFFEE JAM</text>
+              <polygon points="196,6 198,11 203,13 198,15 196,20 194,15 189,13 194,11" fill="#fffbeb"/>
+              <text x="3" y="54" font-family="'Fredoka','Trebuchet MS',sans-serif" font-weight="700" font-size="16" letter-spacing="2.4" fill="#2c1104" stroke="#1e0a02" stroke-width="4.5" stroke-linejoin="round">SAGA • BARISTA</text>
+              <text x="3" y="52" font-family="'Fredoka','Trebuchet MS',sans-serif" font-weight="700" font-size="16" letter-spacing="2.4" fill="url(#logoCream)" stroke="#692c0a" stroke-width="1" stroke-linejoin="round">SAGA • BARISTA</text>
+            </svg>
+            <div class="league-chip" id="leagueChip"><svg viewBox="0 0 24 24" width="13" height="13" fill="#fde047"><path d="M12 2l7 3v6c0 5-3.2 9.2-7 11-3.8-1.8-7-6-7-11V5l7-3z"/></svg><span id="leagueChipTxt">Bronze Barista • 0 Trophies</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-arena">
+        <button class="hero-play-btn" onclick="startSoloLevel(highestUnlocked)">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><polygon points="6,4 20,12 6,20"/></svg>
+          <div style="text-align:left;">
+            <div class="play-main" id="homePlayTitle">PLAY LEVEL 1</div>
+            <span class="play-sub">Solo Cafe Campaign • 5,000+ Levels</span>
+          </div>
+        </button>
+
+        <div class="multi-grid">
+          <button class="multi-card arena" onclick="openMatchmaking()">
+            <div class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M9.5 6.5L21 18v3h-3L6.5 9.5M11 5L5 11M8 8L4 4"/></svg></div>
+            <div class="mc-title">1v1 ONLINE</div>
+            <div class="mc-sub">90s Duel • +50 Trophies</div>
+          </button>
+
+          <button class="multi-card friend" onclick="openModal('friendModal')">
+            <div class="mc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c0-3.2 3-5.2 6.5-5.2s6.5 2 6.5 5.2"/><circle cx="17.5" cy="9.5" r="2.5"/><path d="M16 14.5c2.6.2 5 1.7 5.5 4.5"/></svg></div>
+            <div class="mc-title">WITH FRIEND</div>
+            <div class="mc-sub">6-Digit Private Room</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-dock">
+        <button class="nav-item active" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 6.5c0-1 .8-1.5.8-2.5M12 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Cafe</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>5k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><circle cx="12" cy="13.5" r="2.2"/></svg><span>Shop / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17L5 8l4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.22"/><line x1="4" y1="20" x2="20" y2="20" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.3" fill="currentColor"/></svg><span>VIP Pass</span></button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-tag">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: GAMEPLAY (SOLO + 1v1) -->
+  <div class="page" id="playPage">
+    <div class="top-hud">
+      <div class="hud-left">
+        <button class="circle-btn" onclick="exitGame()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <button class="circle-btn sound-toggle-btn" onclick="toggleSound()" title="Sound & Music"></button>
+        <button class="circle-btn gift-ico" onclick="showPage('rewardsPage')" title="Daily Gifts & Reward Chest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-3-6-3-6 0h6zm0 0c2-3 6-3 6 0h-6z"/></svg>
+          <span class="notif-dot" id="giftNotifDot"></span>
+        </button>
+      </div>
+      <div class="title-plaque">
+        <div class="t-main" id="playLevelTitle">Level 1</div>
+        <div class="t-sub" id="playDiffSub">Easy • 3 Flavors</div>
+      </div>
+      <div class="coin-pill" onclick="showPage('shopPage')">
+        <div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div>
+        <span class="coin-val">200</span>
+      </div>
+    </div>
+
+    <!-- 8-BALL POOL STYLE SHARED-BOARD TURN-BASED 1v1 BAR (10s TURN TIMER) -->
+    <div class="duel-bar" id="duelBar">
+      <div class="duel-top-row">
+        <div class="duel-side">
+          <div class="duel-name">YOU • <span class="duel-score-num" id="youScoreNum">0</span> pts</div>
+        </div>
+        <div class="duel-timer" id="duelTimer">10s</div>
+        <div class="duel-side right">
+          <div class="duel-name"><span id="rivalName">RIVAL</span> • <span class="duel-score-num" id="rivalScoreNum">0</span> pts</div>
+        </div>
+      </div>
+      <div class="rival-live-stage">
+        <span class="turn-pill yours" id="turnBanner">YOUR TURN • TAP A CUP</span>
+        <button class="chat-toggle-btn" onclick="toggleDuelChat()">💬 Chat / 3D Emoji</button>
+      </div>
+    </div>
+
+    <!-- 1v1 QUICK CHAT & ANIMATED 3D EMOJI DRAWER -->
+    <div class="duel-chat-drawer" id="duelChatDrawer">
+      <div class="emoji-bar" id="duelEmojiBar"></div>
+      <div class="quick-chats">
+        <button class="qchat-chip" onclick="sendDuelChat('Good Luck!')">Good Luck!</button>
+        <button class="qchat-chip" onclick="sendDuelChat('Nice Move!')">Nice Move!</button>
+        <button class="qchat-chip" onclick="sendDuelChat('Watch This!')">Watch This!</button>
+        <button class="qchat-chip" onclick="sendDuelChat('Too Fast!')">Too Fast!</button>
+        <button class="qchat-chip" onclick="sendDuelChat('GG! Well Played')">GG!</button>
+      </div>
+    </div>
+
+    <!-- TOP CUSTOMER ORDER TRAYS -->
+    <div class="orders-shelf">
+      <div class="shelf-header">
+        <span>CUSTOMER ORDERS</span>
+        <span id="ordersLeftTxt">Orders Left: 4</span>
+      </div>
+      <div class="trays-row" id="traysRow"></div>
+    </div>
+
+    <!-- HOLDING COASTER SLOTS -->
+    <div class="holding-wrap" id="holdingWrap"></div>
+
+    <!-- MAIN WOODEN COUNTER GRID -->
+    <div class="board-wrap" id="boardWrap">
+      <div class="cup-grid" id="cupGrid"></div>
+    </div>
+
+    <!-- COMPACT HIGH-FIDELITY 3D ICON-ONLY BOOSTERS -->
+    <div class="booster-row">
+      <button class="booster-btn b-slot" onclick="useExtraSlot()" title="Extra Slot">
+        <div class="b-ico">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="gPlus" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>
+            </defs>
+            <rect x="4" y="6" width="28" height="26" rx="8" fill="#064e3b" opacity="0.45"/>
+            <rect x="4" y="4" width="28" height="25" rx="8" fill="#10b981" stroke="#d1fae5" stroke-width="1.6"/>
+            <path d="M15 9 h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5 z" fill="url(#gPlus)" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="b-cost" id="slotCostTxt">150</div>
+      </button>
+      <button class="booster-btn b-shuffle" onclick="useShuffle()" title="Shuffle">
+        <div class="b-ico">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="gSh1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#0284c7"/></linearGradient>
+              <linearGradient id="gSh2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#ea580c"/></linearGradient>
+            </defs>
+            <path d="M6 12 C13 12 15 24 23 24 L25 24 L25 28 L32 22 L25 16 L25 20 L23 20 C17 20 15 8 6 8 Z" fill="url(#gSh1)" stroke="#0c4a6e" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M6 24 C13 24 15 12 23 12 L25 12 L25 16 L32 10 L25 4 L25 8 L23 8 C17 8 15 20 6 20 Z" fill="url(#gSh2)" stroke="#7c2d12" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="b-cost" id="shuffleCostTxt">80</div>
+      </button>
+      <button class="booster-btn b-magnet" onclick="useMagnet()" title="VIP Magnet">
+        <div class="b-ico">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <defs>
+              <linearGradient id="gMagRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b6b"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient>
+              <linearGradient id="gMagTip" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+            </defs>
+            <!-- Classic 3D Red Horseshoe Magnet with Silver Tips & Golden Sparks -->
+            <path d="M8 10 L8 20 A10 10 0 0 0 28 20 L28 10 L22 10 L22 20 A4 4 0 0 1 14 20 L14 10 Z" fill="url(#gMagRed)" stroke="#450a0a" stroke-width="1.3"/>
+            <rect x="8" y="6" width="6" height="6" rx="1.5" fill="url(#gMagTip)" stroke="#334155" stroke-width="1"/>
+            <rect x="22" y="6" width="6" height="6" rx="1.5" fill="url(#gMagTip)" stroke="#334155" stroke-width="1"/>
+            <path d="M11 3 L12.5 1 M18 3.5 L18 1 M25 3 L23.5 1" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="b-cost">120</div>
+      </button>
+    </div>
+
+    <div class="admob-strip">
+      <span><span class="ad-tag">AdMob</span>Footer Banner (Zero Mid-Level Popups)</span>
+      <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+    </div>
+  </div>
+
+  <!-- PAGE 3: 5,000+ LEVELS MAP -->
+  <div class="page" id="levelsPage">
+    <div class="top-hud">
+      <button class="circle-btn" onclick="showPage('homePage')">←</button>
+      <div class="title-plaque"><div class="t-main">5,000+ Cafe Levels</div></div>
+      <div class="coin-pill" onclick="showPage('shopPage')"><div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div><span class="coin-val">200</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="panel-card">
+        <h2>Select Level (1 – 5,000)</h2>
+        <p class="sub">Step-by-step difficulty: warm-up orders to Grandmaster Rush Hour.</p>
+        <div class="range-tabs">
+          <button class="range-tab active" onclick="renderLevels(1, this)"><strong>1 – 10</strong><span>Easy Warm-Up</span></button>
+          <button class="range-tab" onclick="renderLevels(11, this)"><strong>11 – 100</strong><span>Medium Cafe</span></button>
+          <button class="range-tab" onclick="renderLevels(101, this)"><strong>101 – 1,000</strong><span>Hard Rush</span></button>
+          <button class="range-tab" onclick="renderLevels(1001, this)"><strong>1,001 – 5,000</strong><span>Master Barista</span></button>
+        </div>
+        <div class="lvl-grid" id="lvlGrid"></div>
+      </div>
+    </div>
+    <div>
+      <div class="nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><span>☕</span><span>Cafe</span></button>
+        <button class="nav-item active" onclick="showPage('levelsPage')"><span>🗺️</span><span>5k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><span>🛍️</span><span>Shop / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><span>👑</span><span>VIP Pass</span></button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-tag">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: REDESIGNED CAFE SHOP, VISUAL COIN PACKS & THEMES -->
+  <div class="page" id="shopPage">
+    <div class="top-hud">
+      <button class="circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="title-plaque"><div class="t-main">Cafe Shop & Rewards</div></div>
+      <div class="coin-pill"><div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div><span class="coin-val">200</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="panel-card">
+        <h2>Watch & Earn Barista Coins</h2>
+        <p class="sub">Optional short video ads — earn instant coins for Boosters & Themes.</p>
+        <div class="shop-grid-2">
+          <div class="pack-card">
+            <div class="pack-art">
+              <svg viewBox="0 0 48 48" width="42" height="42"><rect x="5" y="10" width="38" height="28" rx="8" fill="#059669" stroke="#a7f3d0" stroke-width="2"/><polygon points="20,17 33,24 20,31" fill="#fff"/><circle cx="38" cy="12" r="7" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/><polygon points="38,8 39.2,10.8 42,11 39.8,12.8 40.5,15.5 38,14 35.5,15.5 36.2,12.8 34,11 36.8,10.8" fill="#78350f"/></svg>
+            </div>
+            <div class="pack-title">+150 Coins</div>
+            <div class="pack-sub">Short Video Ad</div>
+            <button class="buy-btn" style="width:100%;" onclick="watchRewardAd('coins150')">WATCH AD</button>
+          </div>
+          <div class="pack-card featured">
+            <span class="pack-ribbon">DAILY BONUS</span>
+            <div class="pack-art">
+              <svg viewBox="0 0 48 48" width="42" height="42"><rect x="7" y="17" width="34" height="22" rx="5" fill="#d97706" stroke="#fef08a" stroke-width="2"/><rect x="5" y="12" width="38" height="8" rx="3" fill="#f59e0b" stroke="#fef08a" stroke-width="1.8"/><rect x="21" y="12" width="6" height="27" fill="#dc2626"/><circle cx="24" cy="25" r="5" fill="#fef08a"/></svg>
+            </div>
+            <div class="pack-title">+300 Coins</div>
+            <div class="pack-sub">Bonus Video Ad</div>
+            <button class="buy-btn gold" style="width:100%;" onclick="watchRewardAd('coins300')">CLAIM +300</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Gold Coin Treasure Packs</h2>
+        <div class="shop-grid-2">
+          <div class="pack-card">
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="44" height="44"><ellipse cx="24" cy="35" rx="14" ry="5" fill="#b45309"/><ellipse cx="24" cy="31" rx="14" ry="5" fill="#f59e0b" stroke="#fef08a" stroke-width="1.5"/><ellipse cx="24" cy="24" rx="14" ry="5" fill="#fde047" stroke="#fffbeb" stroke-width="1.5"/></svg></div>
+            <div class="pack-title">1,000 Coins</div>
+            <div class="pack-sub">Starter Pouch</div>
+            <button class="buy-btn" style="width:100%;" onclick="buyProduct('barista_coins_1000', 1000)">$1.99</button>
+          </div>
+          <div class="pack-card featured">
+            <span class="pack-ribbon">POPULAR</span>
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="44" height="44"><rect x="6" y="18" width="36" height="22" rx="5" fill="#78350f" stroke="#fde047" stroke-width="2"/><path d="M6 20 Q24 6 42 20 Z" fill="#b45309" stroke="#fde047" stroke-width="2"/><circle cx="24" cy="19" r="5.5" fill="#fef08a"/></svg></div>
+            <div class="pack-title">5,000 Coins</div>
+            <div class="pack-sub">Master Chest</div>
+            <button class="buy-btn gold" style="width:100%;" onclick="buyProduct('barista_coins_5000', 5000)">$4.99</button>
+          </div>
+          <div class="pack-card featured">
+            <span class="pack-ribbon">BEST VALUE</span>
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="44" height="44"><polygon points="24,5 39,17 33,40 15,40 9,17" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><polygon points="24,5 32,17 24,38 16,17" fill="#bae6fd" opacity="0.6"/></svg></div>
+            <div class="pack-title">12,000 Vault</div>
+            <div class="pack-sub">Grandmaster Pack</div>
+            <button class="buy-btn gold" style="width:100%;" onclick="buyProduct('barista_coins_12000', 12000)">$9.99</button>
+          </div>
+          <div class="pack-card">
+            <span class="pack-ribbon">BUNDLE</span>
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="42" height="42"><path d="M12 14 L12 26 A12 12 0 0 0 36 26 L36 14 L29 14 L29 26 A5 5 0 0 1 19 26 L19 14 Z" fill="#dc2626" stroke="#fef08a" stroke-width="1.8"/><rect x="12" y="9" width="7" height="6" fill="#fff"/><rect x="29" y="9" width="7" height="6" fill="#fff"/></svg></div>
+            <div class="pack-title">Booster Bundle</div>
+            <div class="pack-sub">3x All Boosters</div>
+            <button class="buy-btn" style="width:100%;" onclick="buyProduct('barista_booster_pack', 600)">$2.99</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>3D Animated 1v1 Emoji Packs (Paid)</h2>
+        <div class="shop-grid-2">
+          <div class="pack-card featured">
+            <span class="pack-ribbon">3D ANIMATED</span>
+            <div style="font-size:28px;line-height:1.1;">😂 👑 💥 💎</div>
+            <div class="pack-title">Royal 3D Emojis</div>
+            <div class="pack-sub">4 Animated 1v1 Emotes</div>
+            <button class="buy-btn gold" id="emojiPack1Btn" style="width:100%;" onclick="buyPaidItem('emoji_royal', 800)">800 Coins / $1.99</button>
+          </div>
+          <div class="pack-card">
+            <span class="pack-ribbon">BOSS PACK</span>
+            <div style="font-size:28px;line-height:1.1;">🚀 🏆 ⚡ 🦁</div>
+            <div class="pack-title">Barista Boss 3D</div>
+            <div class="pack-sub">4 Pro Battle Emotes</div>
+            <button class="buy-btn gold" id="emojiPack2Btn" style="width:100%;" onclick="buyPaidItem('emoji_boss', 1500)">1,500 Coins / $2.99</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Premium Skins, Trays & Themes</h2>
+        <div class="offer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#fde047,#b45309);">🏆</div>
+            <div><h3>24K Golden Trays</h3><small>Luxury Gold 4-Cup Carriers</small></div>
+          </div>
+          <button class="buy-btn gold" id="skinGoldTraysBtn" onclick="buyPaidItem('gold_trays', 1500)">1,500 Coins</button>
+        </div>
+        <div class="offer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#fbbf24,#78350f);">👑</div>
+            <div><h3>Gold Avatar Frame</h3><small>Glowing 1v1 Profile Ring</small></div>
+          </div>
+          <button class="buy-btn gold" id="skinAvatarBtn" onclick="buyPaidItem('gold_avatar', 1200)">1,200 Coins</button>
+        </div>
+        <div class="offer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#ca8a04,#422006);">✨</div>
+            <div><h3>Royal Gold Espresso</h3><small>Luxury Brass & Gold Counter</small></div>
+          </div>
+          <button class="buy-btn gold" id="themeGoldBtn" onclick="selectTheme('gold', 1000)">1,000 Coins</button>
+        </div>
+        <div class="offer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#15803d,#052e16);">🍵</div>
+            <div><h3>Kyoto Matcha House</h3><small>Serene Emerald Tea Counter</small></div>
+          </div>
+          <button class="buy-btn gold" id="themeKyotoBtn" onclick="selectTheme('kyoto', 2500)">2,500 Coins</button>
+        </div>
+        <div class="offer-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#be185d,#4c0519);">🌹</div>
+            <div><h3>Parisian Velvet Cafe</h3><small>Royal Burgundy Lounge Theme</small></div>
+          </div>
+          <button class="buy-btn gold" id="themeParisBtn" onclick="selectTheme('paris', 3500)">3,500 Coins</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 6.5c0-1 .8-1.5.8-2.5M12 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Cafe</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>5k Levels</span></button>
+        <button class="nav-item active" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><circle cx="12" cy="13.5" r="2.2"/></svg><span>Shop / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17L5 8l4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.22"/><line x1="4" y1="20" x2="20" y2="20" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.3" fill="currentColor"/></svg><span>VIP Pass</span></button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-tag">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 5: REDESIGNED LUXURY COFFEE JAM VIP PASS (100% APPLE 3.1.2(c) COMPLIANT) -->
+  <div class="page" id="vipPage">
+    <div class="top-hud">
+      <button class="circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="title-plaque"><div class="t-main">Coffee Jam VIP Pass</div></div>
+      <div class="coin-pill"><div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div><span class="coin-val">200</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="vip-banner-card">
+        <div class="vip-crown-emblem">
+          <svg viewBox="0 0 36 36" width="38" height="38"><path d="M4 26L7 11l7 6 4-10 4 10 7-6 3 15H4z" fill="#fffbeb" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/><rect x="5" y="28" width="26" height="3.5" rx="1.7" fill="#fef08a" stroke="#78350f" stroke-width="1.2"/><circle cx="18" cy="6" r="2.2" fill="#dc2626"/><circle cx="7" cy="10" r="1.8" fill="#2563eb"/><circle cx="29" cy="10" r="1.8" fill="#10b981"/></svg>
+        </div>
+        <h2 style="font-family:Georgia,serif;font-size:21px;color:#fef08a;">Coffee Jam VIP Club</h2>
+        <p style="font-size:11.5px;color:#fde68a;margin-top:2px;">Unlock the Ultimate Ad-Free Barista Experience</p>
+
+        <div class="vip-perks-grid">
+          <div class="vip-perk"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#34d399" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><line x1="5" y1="5" x2="19" y2="19"/></svg><span>Zero Banner Ads</span></div>
+          <div class="vip-perk"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fde047" stroke-width="2.4"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/></svg><span>Free Shuffles</span></div>
+          <div class="vip-perk"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#60a5fa" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Free +1 Slot</span></div>
+          <div class="vip-perk"><svg viewBox="0 0 24 24" width="16" height="16" fill="#fbbf24"><polygon points="12,3 14.8,9 21,9.7 16.4,14 17.6,20.5 12,17.2 6.4,20.5 7.6,14 3,9.7 9.2,9"/></svg><span>+250 Daily Coins</span></div>
+        </div>
+
+        <div class="vip-tier popular">
+          <span class="pack-ribbon">MOST POPULAR</span>
+          <div><h3>Coffee Jam VIP Monthly</h3><small>1 Month Subscription • Auto-Renews Monthly</small></div>
+          <button class="buy-btn" onclick="buyVip('barista_vip_monthly')">$4.99 / mo</button>
+        </div>
+        <div class="vip-tier">
+          <div><h3>Coffee Jam VIP Weekly</h3><small>1 Week Subscription • Auto-Renews Weekly</small></div>
+          <button class="buy-btn" onclick="buyVip('barista_vip_weekly')">$2.99 / wk</button>
+        </div>
+        <div class="vip-tier" style="margin-bottom:10px;">
+          <div><h3>Coffee Jam VIP Lifetime</h3><small>One-Time Purchase • Forever Ad-Free</small></div>
+          <button class="buy-btn gold" onclick="buyVip('barista_vip_lifetime')">$9.99</button>
+        </div>
+
+        <div class="legal-box" style="text-align:left;">
+          <strong>Subscription Terms:</strong> Payment will be charged to your Apple ID / Google Play account at confirmation of purchase. Auto-renewable subscriptions (<em>Coffee Jam VIP Monthly</em>: 1 Month at $4.99/month; <em>Coffee Jam VIP Weekly</em>: 1 Week at $2.99/week) automatically renew unless canceled at least 24 hours before the end of the current period. Manage or cancel anytime in Account Settings.
+        </div>
+        <div class="legal-links">
+          <a onclick="openLegal('https://www.apple.com/legal/internet-services/itunes/dev/stdeula/')">Terms of Use (EULA)</a>
+          <a onclick="openLegal('https://shehryarnoor.com/privacy-policy/')">Privacy Policy</a>
+          <a onclick="restorePurchases()">Restore Purchases</a>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 6.5c0-1 .8-1.5.8-2.5M12 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Cafe</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>5k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><circle cx="12" cy="13.5" r="2.2"/></svg><span>Shop / Ads</span></button>
+        <button class="nav-item active" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17L5 8l4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.22"/><line x1="4" y1="20" x2="20" y2="20" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.3" fill="currentColor"/></svg><span>VIP Pass</span></button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-tag">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 6: DEDICATED REWARDS, BARISTA CHEST & DAILY GIFTS PAGE -->
+  <div class="page" id="rewardsPage">
+    <div class="top-hud">
+      <button class="circle-btn" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+      <div class="title-plaque"><div class="t-main">Daily Gifts & Chests</div></div>
+      <div class="coin-pill"><div class="coin-orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#92400e" stroke-width="1.8"/><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div><span class="coin-val">200</span></div>
+    </div>
+    <div class="scroll-body">
+      <div class="panel-card" style="text-align:center;">
+        <div class="mc-icon" style="width:62px;height:62px;margin:0 auto 8px;border-radius:18px;background:linear-gradient(180deg,#fde047,#b45309);border:2.5px solid #fffbeb;box-shadow:0 8px 20px rgba(245,158,11,0.5);">
+          <svg viewBox="0 0 36 36" width="38" height="38"><rect x="4" y="14" width="28" height="17" rx="4" fill="#78350f" stroke="#fef08a" stroke-width="2"/><path d="M4 15 Q18 5 32 15 Z" fill="#d97706" stroke="#fef08a" stroke-width="2"/><rect x="14" y="18" width="8" height="7" rx="2" fill="#fde047"/></svg>
+        </div>
+        <h2>Barista Reward Chest</h2>
+        <p class="sub" id="chestStatusSub">Beat 5 levels or watch a short ad to open the Golden Chest (+250 Coins)!</p>
+        <div class="chest-track" style="margin-bottom:10px;"><div class="chest-fill" id="rewardsChestFill" style="width:60%;"></div></div>
+        <div class="modal-actions">
+          <button class="cta-btn" onclick="openRewardChest()">Open Golden Chest (+250 Coins)</button>
+          <button class="cta-btn" style="background:linear-gradient(180deg,#f59e0b,#c2650c);border-color:#fde68a;color:#271306;" onclick="watchRewardAd('chestAd')">Watch Video Ad • Instant Chest</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Watch Video Ads • Free Rewards</h2>
+        <p class="sub">Watch a short AdMob Rewarded Video to earn instant Coins & Free Boosters!</p>
+        <div class="shop-grid-2">
+          <div class="pack-card">
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="40" height="40"><rect x="5" y="10" width="38" height="28" rx="8" fill="#059669" stroke="#a7f3d0" stroke-width="2"/><polygon points="20,17 33,24 20,31" fill="#fff"/></svg></div>
+            <div class="pack-title">+150 Coins</div>
+            <div class="pack-sub">Rewarded Video Ad</div>
+            <button class="buy-btn" style="width:100%;" onclick="watchRewardAd('coins150')">WATCH AD</button>
+          </div>
+          <div class="pack-card featured">
+            <span class="pack-ribbon">FREE BOOSTER</span>
+            <div class="pack-art"><svg viewBox="0 0 48 48" width="40" height="40"><path d="M12 14 L12 26 A12 12 0 0 0 36 26 L36 14 L29 14 L29 26 A5 5 0 0 1 19 26 L19 14 Z" fill="#dc2626" stroke="#fef08a" stroke-width="1.8"/><rect x="12" y="9" width="7" height="6" fill="#fff"/><rect x="29" y="9" width="7" height="6" fill="#fff"/></svg></div>
+            <div class="pack-title">Free Magnet</div>
+            <div class="pack-sub">+120 Coins Video</div>
+            <button class="buy-btn gold" style="width:100%;" onclick="watchRewardAd('coins150')">WATCH AD</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Daily Login Gifts</h2>
+        <p class="sub">Claim your daily Barista Coins — watch a video ad to double your gift!</p>
+        <div class="daily-grid">
+          <div class="day-tile today"><small>DAY 1</small><strong>+100</strong></div>
+          <div class="day-tile"><small>DAY 2</small><strong>+150</strong></div>
+          <div class="day-tile"><small>DAY 3</small><strong>+200</strong></div>
+          <div class="day-tile"><small>DAY 4</small><strong>+350</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="buy-btn" style="width:100%;" onclick="claimDailyChest()">Claim +100</button>
+          <button class="buy-btn gold" style="width:100%;" onclick="watchRewardAd('coins300')">Ad • +300</button>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="nav-dock">
+        <button class="nav-item" onclick="showPage('homePage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4v-5z"/><path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 6.5c0-1 .8-1.5.8-2.5M12 6.5c0-1 .8-1.5.8-2.5"/></svg><span>Cafe</span></button>
+        <button class="nav-item" onclick="showPage('levelsPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>5k Levels</span></button>
+        <button class="nav-item" onclick="showPage('shopPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><circle cx="12" cy="13.5" r="2.2"/></svg><span>Shop / Ads</span></button>
+        <button class="nav-item" onclick="showPage('vipPage')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 17L5 8l4.5 4L12 5l2.5 7L19 8l2 9H3z" fill="currentColor" fill-opacity="0.22"/><line x1="4" y1="20" x2="20" y2="20" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="4.2" r="1.3" fill="currentColor"/></svg><span>VIP Pass</span></button>
+      </div>
+      <div class="admob-strip">
+        <span><span class="ad-tag">AdMob</span>Footer Banner (320×50)</span>
+        <span style="color:#fde047;font-weight:900;cursor:pointer;" onclick="showPage('vipPage')">VIP Pass</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FACEBOOK / APPLE / GUEST LOGIN -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal-card">
+      <h2>Barista Profile & Login</h2>
+      <p>Save your 5,000+ levels, trophies, and invite Facebook friends to 1v1 Cafe Duels.</p>
+      <div class="modal-actions">
+        <button class="cta-btn fb" onclick="signInAs('Facebook')">f  Continue with Facebook</button>
+        <button class="cta-btn" style="background:linear-gradient(180deg,#ffffff,#e2e8f0);border-color:#cbd5e1;color:#0f172a;" onclick="signInAs('Google')">G  Continue with Google</button>
+        <button class="cta-btn apple" onclick="signInAs('Apple')">  Sign in with Apple</button>
+        <button class="cta-btn secondary" onclick="closeModal('loginModal')">Continue as Guest</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PLAY WITH FRIEND (WHATSAPP / FACEBOOK / ROOM CODE INVITE) -->
+  <div class="modal-bg" id="friendModal">
+    <div class="modal-card">
+      <h2>Play With Friend (1v1)</h2>
+      <p>Send your Room Code on WhatsApp or Facebook — your friend taps the link or enters the code to join the exact same board!</p>
+      <div style="background:#1c0f07;border:1.5px dashed #fbbf24;border-radius:12px;padding:9px;margin-bottom:10px;">
+        <div style="font-size:10px;color:#fcd34d;font-weight:800;">YOUR PRIVATE ROOM CODE</div>
+        <div id="myRoomCode" style="font-size:24px;font-weight:900;letter-spacing:5px;color:#fef08a;">CAFE42</div>
+      </div>
+      <div class="share-row">
+        <button class="share-btn wa" onclick="shareInvite('whatsapp')">WhatsApp Invite</button>
+        <button class="share-btn fb" onclick="shareInvite('facebook')">Facebook Invite</button>
+      </div>
+      <input class="code-input" id="joinCodeInput" maxlength="6" placeholder="ENTER CODE" />
+      <div class="modal-actions">
+        <button class="cta-btn" onclick="startFriendMatch()">Start 1v1 Friend Duel</button>
+        <button class="cta-btn secondary" onclick="closeModal('friendModal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 1v1 MATCHMAKING -->
+  <div class="modal-bg" id="matchModal">
+    <div class="modal-card">
+      <h2>Finding 1v1 Opponent...</h2>
+      <p id="matchMsg">Connecting to Barista Arena server (shehryarnoor.com)...</p>
+      <div style="font-size:34px;margin:8px 0 14px;">☕ ⚔️ ☕</div>
+      <button class="cta-btn secondary" onclick="cancelMatchmaking()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ROYAL MATCH 3-STAR VICTORY & LEAGUE RANK RESULT -->
+  <div class="modal-bg" id="resultModal">
+    <div class="win-modal-card">
+      <div class="win-ribbon" id="resTitle">LEVEL COMPLETE!</div>
+      <div class="win-stars-row" id="winStarsRow">
+        <svg class="win-star-svg s1" viewBox="0 0 64 64"><polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" fill="#fde047" stroke="#b45309" stroke-width="3"/></svg>
+        <svg class="win-star-svg center s2" viewBox="0 0 64 64"><polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" fill="#fef08a" stroke="#b45309" stroke-width="3"/></svg>
+        <svg class="win-star-svg s3" viewBox="0 0 64 64"><polygon points="32,4 40,22 60,24 45,38 49,58 32,48 15,58 19,38 4,24 24,22" fill="#fde047" stroke="#b45309" stroke-width="3"/></svg>
+      </div>
+      <p id="resDesc" style="font-size:12.5px;color:#fde68a;margin-bottom:10px;font-weight:700;">Wonderful Barista skills! All coffee trays delivered.</p>
+
+      <div class="win-league-box" id="winLeagueBox">
+        <div class="win-league-top">
+          <span id="winLeagueName">Bronze Barista League</span>
+          <span class="win-rank-pill" id="winRankDelta">Rank #14 ▲ +3</span>
+        </div>
+        <div class="chest-track" style="margin-top:6px;"><div class="chest-fill" id="winLeagueFill" style="width:68%;"></div></div>
+      </div>
+
+      <div class="win-reward-row">
+        <div class="win-stat-pill">
+          <div class="coin-orb" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg></div>
+          <span id="winCoinsTxt">+80 Coins</span>
+        </div>
+        <div class="win-stat-pill">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#fbbf24"><path d="M6 4h12v4a6 6 0 0 1-12 0V4zM4 5h2v3a4 4 0 0 1-2-3zm14 0h2a4 4 0 0 1-2 3V5zM10 14h4v4h3v2H7v-2h3v-4z"/></svg>
+          <span id="winTrophiesTxt">+20 Trophies</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="cta-btn" id="resPrimaryBtn" onclick="handleResultNext()">Next Level →</button>
+        <button class="cta-btn" style="background:linear-gradient(180deg,#f59e0b,#c2650c);border-color:#fde68a;color:#271306;" onclick="watchRewardAd('doubleWin')">Watch Video • 2x Coins</button>
+        <button class="cta-btn secondary" onclick="closeModal('resultModal'); showPage('homePage');">Back to Cafe</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// === FLAVORS & PHOTOREALISTIC 3D COFFEE CUP RENDERER ===
+const FLAVORS = {
+  matcha:    { name: 'Matcha',    short: 'MATCHA', hi: '#a3e635', mid: '#65a30d', dark: '#365314', foam: '#d9f99d', crema: '#84cc16' },
+  berry:     { name: 'Berry',     short: 'BERRY',  hi: '#fda4af', mid: '#e11d74', dark: '#831843', foam: '#ffe4e6', crema: '#fb7185' },
+  caramel:   { name: 'Caramel',   short: 'CARML',  hi: '#fde68a', mid: '#d97706', dark: '#78350f', foam: '#fef3c7', crema: '#f59e0b' },
+  espresso:  { name: 'Espresso',  short: 'MOCHA',  hi: '#d6b287', mid: '#8c5a32', dark: '#3e220e', foam: '#f5e1c8', crema: '#a16207' },
+  blueberry: { name: 'Blueberry', short: 'BLUE',   hi: '#93c5fd', mid: '#2563eb', dark: '#1e3a8a', foam: '#dbeafe', crema: '#3b82f6' },
+  taro:      { name: 'Taro',      short: 'TARO',   hi: '#e9d5ff', mid: '#9333ea', dark: '#4c1d95', foam: '#f3e8ff', crema: '#a855f7' },
+};
+const FLAVOR_KEYS = Object.keys(FLAVORS);
+let _cupUid = 0;
+
+function cupSVG(key, sizeClass = '', mystery = false) {
+  const uid = ++_cupUid;
+  const f = mystery
+    ? { hi: '#cbd5e1', mid: '#475569', dark: '#1e293b', foam: '#e2e8f0', crema: '#64748b' }
+    : FLAVORS[key];
+  const showSteam = !sizeClass && !mystery;
+  return `
+    <svg class="cup-3d ${sizeClass}" viewBox="0 0 80 86">
+      <defs>
+        <linearGradient id="cb_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="${f.dark}"/>
+          <stop offset="22%" stop-color="${f.hi}"/>
+          <stop offset="52%" stop-color="${f.mid}"/>
+          <stop offset="86%" stop-color="${f.dark}"/>
+          <stop offset="100%" stop-color="${f.mid}"/>
+        </linearGradient>
+        <linearGradient id="lid_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#cbd5e1"/>
+          <stop offset="28%" stop-color="#ffffff"/>
+          <stop offset="72%" stop-color="#f1f5f9"/>
+          <stop offset="100%" stop-color="#94a3b8"/>
+        </linearGradient>
+        <radialGradient id="foam_${uid}" cx="45%" cy="42%" r="58%">
+          <stop offset="0%" stop-color="#fffbeb"/>
+          <stop offset="55%" stop-color="${f.foam}"/>
+          <stop offset="100%" stop-color="#b47b47"/>
+        </radialGradient>
+        <linearGradient id="slv_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#7c5433"/>
+          <stop offset="30%" stop-color="#d6b287"/>
+          <stop offset="70%" stop-color="#b88b5a"/>
+          <stop offset="100%" stop-color="#694526"/>
+        </linearGradient>
+      </defs>
+      <!-- Soft tabletop contact shadow -->
+      <ellipse cx="40" cy="80" rx="22" ry="4.5" fill="rgba(0,0,0,0.42)"/>
+      <!-- Rising warm steam (on full counter cups) -->
+      ${showSteam ? `<path class="steam-path" d="M34 11 Q30 6 35 2 M45 10 Q49 5 44 1" stroke="rgba(255,251,235,0.55)" stroke-width="2" stroke-linecap="round" fill="none"/>` : ''}
+      <!-- 3D Tapered Glossy Cup Body -->
+      <path d="M16 28 L64 28 L57 74 C56 79 24 79 23 74 Z" fill="url(#cb_${uid})"/>
+      <!-- Cylindrical Specular Gloss Reflection -->
+      <path d="M23 30 L31 30 L28 74 L23 73 Z" fill="rgba(255,255,255,0.28)"/>
+      <path d="M56 30 L60 30 L55 73 L52 74 Z" fill="rgba(255,255,255,0.12)"/>
+      <!-- Realistic Textured Kraft Coffee Sleeve -->
+      <path d="M18.2 44 Q40 49 61.8 44 L59.4 62 Q40 67 20.6 62 Z" fill="url(#slv_${uid})" opacity="0.95"/>
+      <path d="M18.2 44 Q40 49 61.8 44" stroke="rgba(255,245,230,0.45)" stroke-width="1" fill="none"/>
+      <path d="M20.6 62 Q40 67 59.4 62" stroke="rgba(60,30,10,0.45)" stroke-width="1.2" fill="none"/>
+      ${mystery
+        ? '<text x="40" y="59" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="900">?</text>'
+        : (!sizeClass
+          ? `<text x="40" y="57.5" text-anchor="middle" fill="#3b1c07" font-size="8.6" font-weight="900" letter-spacing="0.4" font-family="sans-serif">${f.short || ''}</text>`
+          : '<ellipse cx="40" cy="54" rx="6.5" ry="5.5" fill="rgba(66,35,14,0.28)"/>')
+      }
+      <!-- Molded 3D White Lid Lower Rim -->
+      <ellipse cx="40" cy="27.5" rx="26.5" ry="7.2" fill="url(#lid_${uid})" stroke="#94a3b8" stroke-width="0.9"/>
+      <path d="M14 25 L16 20 Q40 14 64 20 L66 25 Q40 32 14 25 Z" fill="url(#lid_${uid})"/>
+      <!-- Upper Lid Ring + Latte Art Opening -->
+      <ellipse cx="40" cy="20" rx="23.5" ry="6.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+      <ellipse cx="40" cy="19.5" rx="17.5" ry="4.8" fill="url(#foam_${uid})" stroke="#d6b287" stroke-width="0.8"/>
+      <!-- Latte Art Heart Swirl -->
+      <path d="M35 19.2 Q38 16.8 40 19.4 Q42 16.8 45 19.2 Q40 22.8 35 19.2 Z" fill="rgba(255,255,255,0.78)"/>
+      <!-- Realistic Lid Sip Hole -->
+      <ellipse cx="27" cy="22.8" rx="3.2" ry="1.3" fill="#475569"/>
+    </svg>`;
+}
+
+// === STUDIO-WARM CAFE AUDIO ENGINE (LOW-PASS FILTERED — ZERO HARSH BEEPS) ===
+let audioCtx = null, masterGain = null, warmthFilter = null, musicTimer = null, musicStarted = false;
+let soundOn = localStorage.getItem('bp_sound') !== '0';
+const SVG_SOUND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SVG_SOUND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+function renderSoundButtons() {
+  document.querySelectorAll('.sound-toggle-btn').forEach(b => b.innerHTML = soundOn ? SVG_SOUND_ON : SVG_SOUND_OFF);
+}
+function ensureAudio() {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      warmthFilter = audioCtx.createBiquadFilter();
+      warmthFilter.type = 'lowpass';
+      warmthFilter.frequency.value = 1650; // Soft warm café tone, zero harshness!
+      warmthFilter.Q.value = 0.6;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = soundOn ? 0.65 : 0;
+      warmthFilter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (soundOn && !musicStarted) startCafeMusic();
+  } catch (e) {}
+}
+function playWarmNote(freq, startTime, dur, peakGain = 0.04) {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(freq, startTime);
+  g.gain.setValueAtTime(0.0001, startTime);
+  g.gain.linearRampToValueAtTime(peakGain, startTime + 0.045);
+  g.gain.exponentialRampToValueAtTime(0.0006, startTime + dur);
+  o.connect(g); g.connect(warmthFilter);
+  o.start(startTime); o.stop(startTime + dur + 0.05);
+}
+function startCafeMusic() {
+  if (musicStarted || !audioCtx) return;
+  musicStarted = true;
+  // Soft jazzy lo-fi cafe Rhodes progression (pure sine warmth, low volume, relaxing!)
+  const prog = [
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [164.81, 196.00, 246.94, 293.66], // Em7
+    [146.83, 174.61, 220.00, 261.63], // Dm7
+    [130.81, 164.81, 196.00, 246.94], // Cmaj7
+  ];
+  let bar = 0;
+  function playBar() {
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+    const notes = prog[bar % prog.length];
+    const now = audioCtx.currentTime;
+    notes.forEach((f, i) => playWarmNote(f, now + i * 0.14, 2.1, 0.032));
+    // Gentle top Rhodes melody note
+    const top = notes[(bar % 2 === 0) ? 3 : 2] * 2;
+    playWarmNote(top, now + 0.9, 1.1, 0.018);
+    bar++;
+  }
+  playBar();
+  musicTimer = setInterval(playBar, 2400);
+}
+// Professional soft wooden UI click ("tock") — zero sharp beep!
+function playClick() {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(340, now);
+    o.frequency.exponentialRampToValueAtTime(145, now + 0.038);
+    g.gain.setValueAtTime(0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+    o.connect(g); g.connect(warmthFilter);
+    o.start(now); o.stop(now + 0.048);
+  } catch (e) {}
+}
+// Soft warm ceramic cup pop / marimba plop
+function beep(freq, dur = 0.09, type = 'sine', vol = 0.2) {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    const safeFreq = Math.min(680, Math.max(180, freq));
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(safeFreq * 0.85, now);
+    o.frequency.exponentialRampToValueAtTime(safeFreq, now + dur * 0.6);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(Math.min(0.24, vol), now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(warmthFilter);
+    o.start(now); o.stop(now + dur + 0.02);
+  } catch (e) {}
+}
+// Soft warm marimba chord + gentle celebratory applause on Tray Complete or Level Win
+function playDing() {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    [523.25, 659.25, 783.99].forEach((f, i) => playWarmNote(f, now + i * 0.075, 0.45, 0.14));
+  } catch (e) {}
+}
+function playApplause() {
+  if (!soundOn) return;
+  try {
+    ensureAudio();
+    const now = audioCtx.currentTime;
+    for (let k = 0; k < 10; k++) {
+      const t = now + k * 0.085 + Math.random() * 0.025;
+      const len = Math.floor(audioCtx.sampleRate * 0.055);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.3));
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100 + Math.random() * 400; bp.Q.value = 1.6;
+      const g = audioCtx.createGain(); g.gain.value = 0.09;
+      src.connect(bp); bp.connect(g); g.connect(warmthFilter);
+      src.start(t);
+    }
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playWarmNote(f, now + i * 0.1, 0.6, 0.13));
+  } catch (e) {}
+}
+function showCallout(text) {
+  const el = document.createElement('div');
+  el.className = 'callout-banner';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+  // Melodic sing-song chime + joyful spoken voice callout!
+  if (soundOn) {
+    try {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playWarmNote(f, now + i * 0.06, 0.35, 0.1));
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/[!•]/g, ''));
+        u.pitch = 1.25; u.rate = 1.05; u.volume = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) {}
+  }
+}
+function launchConfetti(count = 26) {
+  const colors = ['#fde047', '#34d399', '#f472b6', '#38bdf8', '#fb923c', '#c084fc'];
+  const cx = window.innerWidth / 2, cy = window.innerHeight * 0.38;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = cx + 'px'; p.style.top = cy + 'px';
+    p.style.background = colors[i % colors.length];
+    document.body.appendChild(p);
+    const dx = (Math.random() - 0.5) * 320;
+    const dy = (Math.random() - 0.72) * 260;
+    const rot = (Math.random() - 0.5) * 540;
+    requestAnimationFrame(() => {
+      p.style.transform = `translate(${dx}px, ${dy}px) rotate(${rot}deg)`;
+      p.style.opacity = '0';
+    });
+    setTimeout(() => p.remove(), 980);
+  }
+}
+function flyCoinsToHud(count = 7) {
+  const coinEl = document.querySelector('#playPage .coin-pill') || document.querySelector('.coin-pill');
+  if (!coinEl) return;
+  const dst = coinEl.getBoundingClientRect();
+  const sx = window.innerWidth / 2, sy = window.innerHeight * 0.52;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'flying-coin-ui';
+      c.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><polygon points="12,5.5 13.9,9.6 18.4,10.1 15,13.1 16,17.5 12,15.2 8,17.5 9,13.1 5.6,10.1 10.1,9.6" fill="#78350f"/></svg>';
+      c.style.left = (sx + (Math.random() - 0.5) * 60) + 'px';
+      c.style.top = (sy + (Math.random() - 0.5) * 40) + 'px';
+      document.body.appendChild(c);
+      requestAnimationFrame(() => {
+        c.style.left = (dst.left + 8) + 'px';
+        c.style.top = (dst.top + 4) + 'px';
+        c.style.transform = 'scale(0.65)';
+      });
+      setTimeout(() => { beep(640 + i * 22, 0.06, 'sine', 0.14); c.remove(); }, 680);
+    }, i * 70);
+  }
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem('bp_sound', soundOn ? '1' : '0');
+  ensureAudio();
+  if (masterGain && audioCtx) masterGain.gain.setValueAtTime(soundOn ? 0.65 : 0, audioCtx.currentTime);
+  if (soundOn) playClick();
+  renderSoundButtons();
+  toast(soundOn ? 'Cafe Music & Sound ON' : 'Sound Muted');
+}
+document.addEventListener('pointerdown', (e) => {
+  ensureAudio();
+  if (e.target.closest('button, .profile-pill, .coin-pill, .hold-slot.locked')) {
+    playClick();
+  }
+}, true);
+renderSoundButtons();
+
+// === PERSISTENT STATE ===
+let coins = parseInt(localStorage.getItem('bp_coins') || '200', 10);
+let trophies = parseInt(localStorage.getItem('bp_trophies') || '0', 10);
+let highestUnlocked = parseInt(localStorage.getItem('bp_unlocked') || '1', 10);
+let isVip = localStorage.getItem('bp_vip') === '1';
+let unlockedThemes = JSON.parse(localStorage.getItem('bp_themes') || '["classic"]');
+let activeTheme = localStorage.getItem('bp_theme') || 'classic';
+
+// === GAME SESSION STATE ===
+let gameMode = 'solo'; // 'solo' | 'duel' | 'friend'
+let currentLevel = 1;
+let maxHoldSlots = 5;
+let extraSlotUsed = false;
+let ordersQueue = [];
+let activeTrays = [];
+let completedOrders = 0;
+let totalOrders = 4;
+let holdingCups = [];
+let gridCells = []; // [{ row, col, cups: ['matcha',...], mystery: bool }]
+let gridCols = 4;
+let duelTimerInt = null, rivalInt = null, matchTimeout = null;
+let duelSec = 120, rivalDone = 0, youDuelScore = 0, rivalDuelScore = 0, duelBoardWave = 1;
+let rivalMiniDots = [];
+let wsConn = null;
+const WS_URL = 'wss://shehryarnoor.com/coffee-jam-ws';
+
+function seededRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => (s = (s * 16807) % 2147483647) / 2147483647;
+}
+
+function getLeague(t) {
+  if (t >= 1000) return 'Grandmaster Barista';
+  if (t >= 450)  return 'Master Barista';
+  if (t >= 180)  return 'Gold Barista';
+  if (t >= 60)   return 'Silver Barista';
+  return 'Bronze Barista';
+}
+
+function syncUI() {
+  document.querySelectorAll('.coin-val').forEach(el => el.textContent = coins.toLocaleString());
+  const lTxt = document.getElementById('leagueChipTxt');
+  if (lTxt) lTxt.textContent = `${getLeague(trophies)} • ${trophies} Trophies`;
+  document.getElementById('homePlayTitle').textContent = `PLAY LEVEL ${highestUnlocked}`;
+  document.getElementById('shuffleCostTxt').textContent = isVip ? 'VIP' : '80';
+  document.getElementById('slotCostTxt').textContent = isVip ? 'VIP' : '150';
+  document.querySelectorAll('.admob-strip').forEach(el => el.style.display = isVip ? 'none' : 'flex');
+  const pf = document.getElementById('phone');
+  pf.classList.remove('theme-gold', 'theme-kyoto', 'theme-paris', 'gold-trays');
+  if (activeTheme === 'gold') pf.classList.add('theme-gold');
+  if (activeTheme === 'kyoto') pf.classList.add('theme-kyoto');
+  if (activeTheme === 'paris') pf.classList.add('theme-paris');
+  if (typeof unlockedItems !== 'undefined') {
+    if (unlockedItems.includes('gold_trays')) pf.classList.add('gold-trays');
+    const av = document.getElementById('avatarLetter');
+    if (av) av.classList.toggle('gold-frame', unlockedItems.includes('gold_avatar'));
+    if (document.getElementById('emojiPack1Btn')) document.getElementById('emojiPack1Btn').textContent = unlockedItems.includes('emoji_royal') ? 'OWNED' : '800 Coins / $1.99';
+    if (document.getElementById('emojiPack2Btn')) document.getElementById('emojiPack2Btn').textContent = unlockedItems.includes('emoji_boss') ? 'OWNED' : '1,500 Coins / $2.99';
+    if (document.getElementById('skinGoldTraysBtn')) document.getElementById('skinGoldTraysBtn').textContent = unlockedItems.includes('gold_trays') ? 'ACTIVE' : '1,500 Coins';
+    if (document.getElementById('skinAvatarBtn')) document.getElementById('skinAvatarBtn').textContent = unlockedItems.includes('gold_avatar') ? 'ACTIVE' : '1,200 Coins';
+    if (document.getElementById('themeParisBtn')) document.getElementById('themeParisBtn').textContent = unlockedThemes.includes('paris') ? (activeTheme === 'paris' ? 'ACTIVE' : 'EQUIP') : '3,500 Coins';
+  }
+  document.getElementById('themeGoldBtn').textContent = unlockedThemes.includes('gold') ? (activeTheme === 'gold' ? 'ACTIVE' : 'EQUIP') : '1,000 Coins';
+  document.getElementById('themeKyotoBtn').textContent = unlockedThemes.includes('kyoto') ? (activeTheme === 'kyoto' ? 'ACTIVE' : 'EQUIP') : '2,500 Coins';
+  localStorage.setItem('bp_coins', coins);
+  localStorage.setItem('bp_trophies', trophies);
+  localStorage.setItem('bp_unlocked', highestUnlocked);
+  localStorage.setItem('bp_vip', isVip ? '1' : '0');
+  localStorage.setItem('bp_themes', JSON.stringify(unlockedThemes));
+  localStorage.setItem('bp_theme', activeTheme);
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'levelsPage') renderLevels(1);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// === LEVEL GENERATOR (5,000+ DETERMINISTIC LEVELS) ===
+function buildLevel(lvl, mode = 'solo', seedOverride = null, rival = 'BaristaBot') {
+  clearInterval(duelTimerInt); clearInterval(rivalInt);
+  gameMode = mode; currentLevel = lvl;
+  maxHoldSlots = 5; extraSlotUsed = false;
+  holdingCups = []; completedOrders = 0; rivalDone = 0;
+
+  const rng = seededRand(seedOverride || (lvl * 7919 + 104729));
+  const numColors = mode !== 'solo' ? 4 : (lvl === 1 ? 4 : (lvl <= 5 ? 5 : 6));
+  // Clean strategic stacking: cap totalOrders so only 4–6 cells have x2 stacks (never cluttered on every cup!)
+  totalOrders = mode !== 'solo' ? 6 : Math.min(6, 5 + (lvl >= 4 ? 1 : 0));
+  const offset = ((lvl - 1) * 2) % FLAVOR_KEYS.length;
+  const rotated = [...FLAVOR_KEYS.slice(offset), ...FLAVOR_KEYS.slice(0, offset)];
+  const colors = rotated.slice(0, numColors);
+
+  ordersQueue = [];
+  let cupPool = [];
+  for (let i = 0; i < totalOrders; i++) {
+    const c = i < colors.length ? colors[i] : colors[Math.floor(rng() * colors.length)];
+    ordersQueue.push({ color: c, need: 4, have: 0 });
+    for (let k = 0; k < 4; k++) cupPool.push(c);
+  }
+  for (let i = ordersQueue.length - 1; i > 2; i--) {
+    const j = 3 + Math.floor(rng() * (i - 2));
+    [ordersQueue[i], ordersQueue[j]] = [ordersQueue[j], ordersQueue[i]];
+  }
+  for (let i = cupPool.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [cupPool[i], cupPool[j]] = [cupPool[j], cupPool[i]];
+  }
+
+  activeTrays = ordersQueue.splice(0, 3);
+  gridCols = (lvl >= 2 || mode !== 'solo') ? 5 : 4;
+  const rows = 4;
+  gridCells = [];
+  const totalSlots = rows * gridCols;
+  for (let i = 0; i < totalSlots; i++) {
+    gridCells.push({ row: Math.floor(i / gridCols), col: i % gridCols, cups: [], mystery: false, iced: false });
+  }
+  cupPool.forEach((c, idx) => {
+    gridCells[idx % totalSlots].cups.push(c);
+  });
+  if (lvl >= 2 && mode === 'solo') {
+    gridCells.forEach((cell, idx) => {
+      if (cell.row === 1 && idx % 3 === 0 && cell.cups.length > 0) cell.mystery = true;
+      if (lvl >= 3 && cell.row === 2 && idx % 4 === 1 && cell.cups.length > 0) cell.iced = true;
+    });
+  }
+
+  const diffName = lvl <= 10 ? 'Easy Warm-Up' : (lvl <= 100 ? 'Medium Cafe' : (lvl <= 1000 ? 'Hard Rush' : 'Master Barista'));
+  document.getElementById('playLevelTitle').textContent = mode === 'solo' ? `Level ${lvl}` : (mode === 'friend' ? 'Friend 1v1 Duel' : '1v1 Online Arena');
+  document.getElementById('playDiffSub').textContent = mode === 'solo' ? `${diffName} • ${numColors} Flavors` : '90s Barista Rush • Same Board';
+
+  const duelBar = document.getElementById('duelBar');
+  if (mode !== 'solo') {
+    duelBar.classList.add('show');
+    document.getElementById('rivalName').textContent = rival;
+    youDuelScore = 0; rivalDuelScore = 0; rivalDone = 0;
+    window._isMyTurn = (window._myPlayerIdx !== 1);
+    window._turnSec = 10;
+    updateDuelHUD();
+    duelTimerInt = setInterval(() => {
+      window._turnSec--;
+      updateDuelHUD();
+      if (window._turnSec <= 0) {
+        switchTurn(!window._isMyTurn, 'Time Up! Turn Switched');
+      }
+    }, 1000);
+    if (!window._isMyTurn && !window._isLiveWsMatch) scheduleAiTurn();
+  } else {
+    duelBar.classList.remove('show');
+  }
+
+  showPage('playPage');
+  renderGame();
+}
+
+function startSoloLevel(lvl) { buildLevel(lvl, 'solo'); }
+
+function isCellOpen(cell) {
+  if (!cell.cups.length) return false;
+  // Open if at bottom row OR the cell directly below it is empty OR left/right neighbor is empty
+  const below = gridCells.find(c => c.row === cell.row + 1 && c.col === cell.col);
+  const above = gridCells.find(c => c.row === cell.row - 1 && c.col === cell.col);
+  if (!below || below.cups.length === 0) return true;
+  if (!above || above.cups.length === 0) return true;
+  return false;
+}
+
+function renderGame() {
+  document.getElementById('ordersLeftTxt').textContent = `Orders Left: ${totalOrders - completedOrders}`;
+
+  // Render Top Trays
+  const tRow = document.getElementById('traysRow');
+  tRow.innerHTML = activeTrays.map((tr, idx) => {
+    const fl = FLAVORS[tr.color];
+    let slotsHtml = '';
+    for (let s = 0; s < tr.need; s++) {
+      slotsHtml += `<div class="tray-slot ${s < tr.have ? 'filled' : ''}">${s < tr.have ? cupSVG(tr.color, 'mini') : ''}</div>`;
+    }
+    return `
+      <div class="order-tray" id="tray_${idx}">
+        <span class="tray-label" style="background:${fl.dark}">${fl.name} (${tr.have}/${tr.need})</span>
+        <div class="tray-slots">${slotsHtml}</div>
+      </div>`;
+  }).join('');
+
+  // Render Holding Slots
+  const hWrap = document.getElementById('holdingWrap');
+  let hHtml = '';
+  for (let i = 0; i < maxHoldSlots; i++) {
+    const col = holdingCups[i];
+    hHtml += `<div class="hold-slot">${col ? cupSVG(col, 'hold') : ''}</div>`;
+  }
+  if (!extraSlotUsed) {
+    hHtml += `<div class="hold-slot locked" onclick="useExtraSlot()"><span>➕</span><span>+1 Slot</span></div>`;
+  }
+  hWrap.innerHTML = hHtml;
+
+  // Render Counter Grid
+  const grid = document.getElementById('cupGrid');
+  grid.style.gridTemplateColumns = `repeat(${gridCols}, 1fr)`;
+  grid.innerHTML = gridCells.map((cell, idx) => {
+    if (!cell.cups.length) return `<div class="cup-cell"></div>`;
+    const open = isCellOpen(cell);
+    if (open && cell.mystery) cell.mystery = false;
+    if (open && cell.iced) cell.iced = false;
+    const topColor = cell.cups[cell.cups.length - 1];
+    return `
+      <div class="cup-cell has-cup ${open ? 'open-cup' : 'blocked-cup'} ${cell.iced ? 'iced-cup' : ''}" onclick="tapCell(${idx}, event)">
+        ${cell.cups.length > 1 ? `<span class="cup-stack-badge">x${cell.cups.length}</span>` : ''}
+        ${cupSVG(topColor, '', cell.mystery)}
+      </div>`;
+  }).join('');
+}
+
+function spawnFloat(text, x, y) {
+  const bw = document.getElementById('boardWrap');
+  const rect = bw.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'float-score';
+  el.textContent = text;
+  el.style.left = (x - rect.left) + 'px';
+  el.style.top = (y - rect.top) + 'px';
+  bw.appendChild(el);
+  setTimeout(() => el.remove(), 880);
+}
+
+function tryAutoDeliverHolding() {
+  let moved = true;
+  while (moved) {
+    moved = false;
+    for (let i = holdingCups.length - 1; i >= 0; i--) {
+      const c = holdingCups[i];
+      const trayIdx = activeTrays.findIndex(t => t.color === c && t.have < t.need);
+      if (trayIdx !== -1) {
+        holdingCups.splice(i, 1);
+        activeTrays[trayIdx].have++;
+        moved = true;
+        checkTrayComplete(trayIdx);
+      }
+    }
+  }
+}
+
+function renderRivalMiniBoard() {
+  const g = document.getElementById('rivalMiniGrid');
+  if (!g) return;
+  g.innerHTML = rivalMiniDots.map(d => `<div class="rival-mini-dot ${d.cleared ? 'cleared' : ''}" style="background:${d.color};"></div>`).join('');
+  document.getElementById('rivalTraysChip').textContent = `${rivalDone} Trays`;
+}
+function fireAttackBolt(direction, label) {
+  const bolt = document.createElement('div');
+  bolt.className = 'attack-bolt';
+  bolt.textContent = label;
+  bolt.style.top = direction === 'up' ? '56%' : '18%';
+  document.body.appendChild(bolt);
+  requestAnimationFrame(() => {
+    bolt.style.top = direction === 'up' ? '14%' : '58%';
+    bolt.style.opacity = '0.2';
+  });
+  setTimeout(() => bolt.remove(), 580);
+}
+function receiveRivalFreezeAttack() {
+  const target = gridCells.find(c => c.cups.length > 0 && !c.iced && !isCellOpen(c));
+  if (target) {
+    target.iced = true;
+    fireAttackBolt('down', 'RIVAL ICE ATTACK!');
+    toast('Rival froze a cup on your board!');
+    renderGame();
+  }
+}
+
+const CALLOUTS = ['TASTY!', 'AMAZING!', 'WONDERFUL!', 'BARISTA MASTER!', 'UNSTOPPABLE!'];
+function checkTrayComplete(idx) {
+  const tr = activeTrays[idx];
+  if (!tr || tr.have < tr.need) return;
+  playDing();
+  completedOrders++;
+  launchConfetti(18);
+  showCallout(CALLOUTS[(completedOrders - 1) % CALLOUTS.length]);
+  if (gameMode !== 'solo') {
+    youDuelScore += 150;
+    fireAttackBolt('up', 'STEAM ATTACK! +150');
+    if (wsConn && wsConn.readyState === 1) {
+      wsConn.send(JSON.stringify({ type: 'ORDER_PROGRESS', score: youDuelScore, orders: completedOrders }));
+    }
+    updateDuelHUD();
+  }
+  if (ordersQueue.length > 0) {
+    activeTrays[idx] = ordersQueue.shift();
+  } else {
+    activeTrays.splice(idx, 1);
+  }
+  tryAutoDeliverHolding();
+  if (completedOrders >= totalOrders) {
+    if (gameMode === 'solo') finishSoloWin();
+    else {
+      // Continuous fresh board wave in 2-minute 1v1 battle!
+      duelBoardWave++;
+      showCallout(`BOARD ${duelBoardWave} • NEW SETUP!`);
+      const keepSec = duelSec, keepYou = youDuelScore, keepRival = rivalDuelScore, keepRD = rivalDone;
+      const rName = document.getElementById('rivalName').textContent;
+      buildLevel(currentLevel + 1, gameMode, Date.now() % 100000, rName);
+      duelSec = keepSec; youDuelScore = keepYou; rivalDuelScore = keepRival; rivalDone = keepRD;
+      updateDuelHUD();
+    }
+  }
+}
+
+function spawnSparkBurst(cx, cy, colorHex = '#fef08a') {
+  const ring = document.createElement('div');
+  ring.className = 'spark-ring';
+  ring.style.left = cx + 'px'; ring.style.top = cy + 'px';
+  ring.style.borderColor = colorHex;
+  document.body.appendChild(ring);
+  requestAnimationFrame(() => { ring.style.transform = 'translate(-50%,-50%) scale(2.4)'; ring.style.opacity = '0'; });
+  setTimeout(() => ring.remove(), 440);
+  for (let i = 0; i < 8; i++) {
+    const d = document.createElement('div');
+    d.className = 'spark-dot';
+    d.style.left = (cx - 4) + 'px'; d.style.top = (cy - 4) + 'px';
+    d.style.background = i % 2 === 0 ? '#fef08a' : colorHex;
+    document.body.appendChild(d);
+    const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+    const dist = 26 + Math.random() * 22;
+    requestAnimationFrame(() => {
+      d.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist}px) scale(0.2)`;
+      d.style.opacity = '0';
+    });
+    setTimeout(() => d.remove(), 500);
+  }
+}
+
+function flyCup(fromEl, toEl, color, onDone) {
+  if (!fromEl || !toEl) { onDone(); return; }
+  const fr = fromEl.getBoundingClientRect(), tr = toEl.getBoundingClientRect();
+  const fCol = FLAVORS[color] ? FLAVORS[color].hi : '#fef08a';
+  spawnSparkBurst(fr.left + fr.width / 2, fr.top + fr.height / 2, fCol);
+  const wrap = document.createElement('div');
+  wrap.className = 'flying-cup';
+  wrap.innerHTML = cupSVG(color, 'hold');
+  wrap.style.left = (fr.left + fr.width / 2 - 20) + 'px';
+  wrap.style.top = (fr.top + fr.height / 2 - 22) + 'px';
+  wrap.style.transform = 'scale(1.18) rotate(-8deg)';
+  document.body.appendChild(wrap);
+  requestAnimationFrame(() => {
+    wrap.style.left = (tr.left + tr.width / 2 - 20) + 'px';
+    wrap.style.top = (tr.top + tr.height / 2 - 22) + 'px';
+    wrap.style.transform = 'scale(0.88) rotate(5deg)';
+  });
+  setTimeout(() => {
+    spawnSparkBurst(tr.left + tr.width / 2, tr.top + tr.height / 2, fCol);
+    wrap.remove();
+    onDone();
+  }, 340);
+}
+
+function tapCell(idx, ev) {
+  if (gameMode !== 'solo' && !window._isMyTurn) {
+    toast("Wait for Rival's turn!");
+    return;
+  }
+  executeMoveOnSharedBoard(idx, true, ev);
+}
+
+function executeMoveOnSharedBoard(idx, isMe, ev) {
+  const cell = gridCells[idx];
+  if (!cell || !cell.cups.length) return;
+  if (!isCellOpen(cell)) {
+    if (isMe) { toast('Clear front or back cup first!'); beep(210, 0.08, 'sine', 0.14); }
+    return;
+  }
+  if (isMe && gameMode !== 'solo' && wsConn && wsConn.readyState === 1) {
+    wsConn.send(JSON.stringify({ type: 'ORDER_PROGRESS', action: 'TAP_CELL', cellIdx: idx }));
+  }
+
+  const cellsDom = document.querySelectorAll('#cupGrid .cup-cell');
+  const srcEl = (ev && ev.currentTarget) ? ev.currentTarget : cellsDom[idx];
+  const color = cell.cups.pop();
+  const trayIdx = activeTrays.findIndex(t => t.color === color && t.have < t.need);
+  if (trayIdx !== -1) {
+    beep(440 + activeTrays[trayIdx].have * 55, 0.09, 'sine', 0.22);
+    const dstEl = document.getElementById(`tray_${trayIdx}`);
+    renderGame();
+    flyCup(srcEl, dstEl, color, () => {
+      if (activeTrays[trayIdx] && activeTrays[trayIdx].color === color && activeTrays[trayIdx].have < activeTrays[trayIdx].need) {
+        activeTrays[trayIdx].have++;
+        const trDom = document.getElementById(`tray_${trayIdx}`);
+        if (trDom) { trDom.classList.add('hit-glow'); setTimeout(() => trDom.classList.remove('hit-glow'), 320); }
+        if (gameMode !== 'solo') {
+          if (isMe) youDuelScore += 40; else rivalDuelScore += 40;
+          updateDuelHUD();
+        }
+        if (ev) spawnFloat('+40', ev.clientX, ev.clientY);
+        const completed = activeTrays[trayIdx].have >= activeTrays[trayIdx].need;
+        checkTrayComplete(trayIdx, isMe);
+        renderGame();
+        if (gameMode !== 'solo' && completedOrders < totalOrders) {
+          if (completed) switchTurn(isMe, isMe ? 'BONUS TURN! +150' : 'Rival Bonus Turn!');
+          else switchTurn(!isMe);
+        }
+      }
+    });
+    return;
+  } else {
+    if (holdingCups.length >= maxHoldSlots) {
+      cell.cups.push(color);
+      beep(180, 0.12, 'sine', 0.16);
+      if (isMe) toast('Holding Counter Full! Use +1 Slot or Shuffle');
+      return;
+    }
+    beep(340, 0.07, 'sine', 0.16);
+    const dstSlotIdx = holdingCups.length;
+    const dstEl = document.querySelectorAll('.hold-slot')[dstSlotIdx];
+    renderGame();
+    flyCup(srcEl, dstEl, color, () => {
+      holdingCups.push(color);
+      tryAutoDeliverHolding();
+      renderGame();
+      if (gameMode !== 'solo' && completedOrders < totalOrders) {
+        switchTurn(!isMe);
+      } else if (holdingCups.length >= maxHoldSlots) {
+        const anyOpenMatchesTray = gridCells.some(c => c.cups.length && isCellOpen(c) && activeTrays.some(t => t.color === c.cups[c.cups.length - 1] && t.have < t.need));
+        if (!anyOpenMatchesTray) {
+          setTimeout(() => {
+            document.getElementById('resTitle').textContent = 'COUNTER FULL!';
+            document.getElementById('resDesc').textContent = 'Holding slots are full! Watch a short video ad to clear 1 slot & keep playing, or restart.';
+            document.getElementById('winStarsRow').style.display = 'none';
+            document.getElementById('winLeagueBox').style.display = 'none';
+            document.getElementById('resPrimaryBtn').textContent = '🎬 Watch Ad • Clear 1 Slot';
+            window._winMode = 'reviveAd';
+            const secBtn = document.querySelector('#resultModal .cta-btn:nth-child(2)');
+            if (secBtn) secBtn.textContent = '↻ Restart Level';
+            openModal('resultModal');
+          }, 300);
+        }
+      }
+    });
+  }
+}
+
+function switchTurn(toMe, note = '') {
+  window._isMyTurn = toMe;
+  window._turnSec = 10;
+  if (note) toast(note);
+  updateDuelHUD();
+  if (!toMe && gameMode !== 'solo' && !window._isLiveWsMatch) scheduleAiTurn();
+}
+function scheduleAiTurn() {
+  clearTimeout(window._aiMoveT);
+  window._aiMoveT = setTimeout(() => {
+    if (gameMode === 'solo' || window._isMyTurn) return;
+    // Pick best open cup matching an active tray (or any open cup) on the SHARED board!
+    let pickIdx = gridCells.findIndex(c => c.cups.length && isCellOpen(c) && activeTrays.some(t => t.color === c.cups[c.cups.length - 1] && t.have < t.need));
+    if (pickIdx === -1) pickIdx = gridCells.findIndex(c => c.cups.length && isCellOpen(c));
+    if (pickIdx !== -1) executeMoveOnSharedBoard(pickIdx, false, null);
+    else switchTurn(true, 'Your Turn!');
+  }, 1500);
+}
+function updateDuelHUD() {
+  const ys = document.getElementById('youScoreNum');
+  const rs = document.getElementById('rivalScoreNum');
+  if (ys) ys.textContent = youDuelScore;
+  if (rs) rs.textContent = rivalDuelScore;
+  const tm = document.getElementById('duelTimer');
+  if (tm) tm.textContent = `${window._turnSec || 10}s`;
+  const tb = document.getElementById('turnBanner');
+  if (tb) {
+    tb.className = `turn-pill ${window._isMyTurn ? 'yours' : 'rival'}`;
+    tb.textContent = window._isMyTurn ? 'YOUR TURN • TAP A CUP' : `${document.getElementById('rivalName').textContent}'S TURN...`;
+  }
+}
+
+function finishSoloWin() {
+  playApplause();
+  launchConfetti(38);
+  const earnedCoins = 80 + Math.min(120, currentLevel * 5);
+  const earnedTrophies = 20;
+  coins += earnedCoins; trophies += earnedTrophies;
+  if (currentLevel >= highestUnlocked) highestUnlocked = currentLevel + 1;
+  syncUI();
+  flyCoinsToHud(8);
+  const rankNow = Math.max(1, 50 - Math.floor(trophies / 12));
+  document.getElementById('resTitle').textContent = `LEVEL ${currentLevel} COMPLETE!`;
+  document.getElementById('resDesc').textContent = 'Wonderful Barista skills! All customer trays packed.';
+  document.getElementById('winLeagueName').textContent = getLeague(trophies).replace(/^[^\w]+/, '') + ' League';
+  document.getElementById('winRankDelta').textContent = `Rank #${rankNow} ▲ +3`;
+  document.getElementById('winLeagueFill').style.width = `${Math.min(100, 30 + (trophies % 100) * 0.7)}%`;
+  document.getElementById('winCoinsTxt').textContent = `+${earnedCoins} Coins`;
+  document.getElementById('winTrophiesTxt').textContent = `+${earnedTrophies} Trophies`;
+  document.getElementById('winStarsRow').style.display = 'flex';
+  document.getElementById('winLeagueBox').style.display = 'block';
+  document.getElementById('resPrimaryBtn').textContent = `Play Level ${currentLevel + 1} →`;
+  window._winMode = 'next';
+  openModal('resultModal');
+}
+
+function finishDuel(won) {
+  clearInterval(duelTimerInt); clearInterval(rivalInt);
+  if (won) {
+    playDing(); coins += 120; trophies += 50; syncUI();
+    document.getElementById('resTitle').textContent = '1v1 Victory! 🏆';
+    document.getElementById('resDesc').textContent = `You packed ${completedOrders} orders and beat ${document.getElementById('rivalName').textContent}! +120 Coins & +50 Trophies.`;
+  } else {
+    coins += 20; syncUI();
+    document.getElementById('resTitle').textContent = 'Close Match!';
+    document.getElementById('resDesc').textContent = `${document.getElementById('rivalName').textContent} finished first. +20 Coins participation bonus!`;
+  }
+  document.getElementById('resPrimaryBtn').textContent = 'Play Another 1v1 ⚔️';
+  window._winMode = 'duel';
+  openModal('resultModal');
+}
+
+function handleResultNext() {
+  closeModal('resultModal');
+  if (window._winMode === 'reviveAd') {
+    toast('Playing Rewarded Video Ad...');
+    setTimeout(() => {
+      if (holdingCups.length > 0) holdingCups.pop();
+      else if (!extraSlotUsed) { maxHoldSlots = 6; extraSlotUsed = true; }
+      playDing();
+      renderGame();
+      toast('1 Holding Slot Cleared! Keep Playing!');
+    }, 800);
+  } else if (window._winMode === 'next') startSoloLevel(currentLevel + 1);
+  else if (window._winMode === 'retry') startSoloLevel(currentLevel);
+  else openMatchmaking();
+}
+function exitGame() { clearInterval(duelTimerInt); clearInterval(rivalInt); showPage('homePage'); }
+
+// === BOOSTERS ===
+function useExtraSlot() {
+  if (extraSlotUsed) { toast('Extra Slot already active!'); return; }
+  if (!isVip) {
+    if (coins < 150) { toast('Need 150 Coins — Watch Video Ad in Shop!'); return; }
+    coins -= 150;
+  }
+  maxHoldSlots = 6; extraSlotUsed = true;
+  syncUI(); renderGame(); playDing();
+  toast('+1 Holding Coaster Unlocked!');
+}
+function useShuffle() {
+  if (!isVip) {
+    if (coins < 80) { toast('Need 80 Coins to Shuffle!'); return; }
+    coins -= 80;
+  }
+  const all = [];
+  gridCells.forEach(c => { while (c.cups.length) all.push(c.cups.pop()); });
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  all.forEach((col, i) => gridCells[i % gridCells.length].cups.push(col));
+  syncUI(); renderGame(); beep(620, 0.12, 'triangle', 0.18);
+  toast('Cafe Counter Shuffled!');
+}
+function useMagnet() {
+  if (!activeTrays.length) return;
+  if (coins < 120) { toast('Need 120 Coins for VIP Magnet!'); return; }
+  coins -= 120;
+  const target = activeTrays[0];
+  let needed = target.need - target.have;
+  for (let i = holdingCups.length - 1; i >= 0 && needed > 0; i--) {
+    if (holdingCups[i] === target.color) { holdingCups.splice(i, 1); target.have++; needed--; }
+  }
+  for (const cell of gridCells) {
+    for (let k = cell.cups.length - 1; k >= 0 && needed > 0; k--) {
+      if (cell.cups[k] === target.color) { cell.cups.splice(k, 1); target.have++; needed--; }
+    }
+  }
+  checkTrayComplete(0);
+  syncUI(); renderGame();
+  toast('VIP Magnet Packed Order!');
+}
+
+// === LIVE ORACLE WEBSOCKET (wss://shehryarnoor.com/coffee-jam-ws) + SMART FALLBACK ===
+function connectLiveWS(onOpenSend, fallbackFn) {
+  try { if (wsConn) wsConn.close(); } catch (e) {}
+  window._isLiveWsMatch = false;
+  let paired = false;
+  try {
+    wsConn = new WebSocket(WS_URL);
+    wsConn.onopen = () => wsConn.send(JSON.stringify(onOpenSend));
+    wsConn.onmessage = (ev) => {
+      const m = JSON.parse(ev.data);
+      if (m.type === 'ROOM_CREATED' && m.roomCode) {
+        document.getElementById('myRoomCode').textContent = m.roomCode;
+        toast(`Live Room ${m.roomCode} Ready!`);
+      } else if (m.type === 'MATCH_FOUND') {
+        paired = true;
+        clearTimeout(matchTimeout);
+        window._isLiveWsMatch = true;
+        window._myPlayerIdx = m.playerIndex;
+        closeModal('matchModal'); closeModal('friendModal');
+        buildLevel(3, m.roomCode ? 'friend' : 'duel', m.boardSeed, (m.opponent && m.opponent.name) || 'Online Rival');
+      } else if (m.type === 'ORDER_PROGRESS' && m.action === 'TAP_CELL' && typeof m.cellIdx === 'number') {
+        executeMoveOnSharedBoard(m.cellIdx, false, null);
+      } else if (m.type === 'ORDER_PROGRESS' && m.action === 'EMOTE') {
+        showFloatingEmote(document.getElementById('rivalName').textContent, m.icon || '💬', m.text || '');
+      } else if (m.type === 'OPPONENT_LEFT') {
+        toast('Opponent left the match!');
+        finishDuel(true);
+      }
+    };
+  } catch (e) {}
+  if (fallbackFn) {
+    clearTimeout(matchTimeout);
+    matchTimeout = setTimeout(() => {
+      if (!paired) fallbackFn();
+    }, 5500);
+  }
+}
+function openMatchmaking() {
+  openModal('matchModal');
+  document.getElementById('matchMsg').textContent = 'Connecting to wss://shehryarnoor.com/coffee-jam-ws (1v1)...';
+  const rivals = ['Zara_Cafe', 'OmarBrew', 'LatteKing', 'MiaBarista', 'Kaan99'];
+  const picked = rivals[Math.floor(Math.random() * rivals.length)];
+  const myName = document.getElementById('playerName').textContent;
+  connectLiveWS({ type: 'FIND_MATCH', name: myName }, () => {
+    document.getElementById('matchMsg').textContent = `Match Found! vs ${picked} — Shared 1v1 Board...`;
+    setTimeout(() => {
+      window._myPlayerIdx = 0;
+      closeModal('matchModal');
+      buildLevel(3, 'duel', Date.now() % 100000, picked);
+    }, 700);
+  });
+}
+function cancelMatchmaking() {
+  clearTimeout(matchTimeout);
+  try { if (wsConn && wsConn.readyState === 1) wsConn.send(JSON.stringify({ type: 'CANCEL_FIND' })); } catch (e) {}
+  closeModal('matchModal');
+}
+function shareInvite(platform) {
+  const code = document.getElementById('myRoomCode').textContent.trim();
+  const inviteUrl = `https://shehryarnoor.com/coffee-jam/?room=${code}`;
+  const msg = `Join my 1v1 Coffee Jam Saga duel! Room Code: ${code} — ${inviteUrl}`;
+  if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+  if (platform === 'whatsapp') {
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    toast(`WhatsApp Invite Ready (Code: ${code})`);
+  } else {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteUrl)}&quote=${encodeURIComponent(msg)}`, '_blank');
+    toast(`Facebook Invite Ready (Code: ${code})`);
+  }
+}
+function startFriendMatch() {
+  const code = (document.getElementById('joinCodeInput').value || document.getElementById('myRoomCode').textContent).trim().toUpperCase();
+  let seed = 0;
+  for (let i = 0; i < code.length; i++) seed = seed * 31 + code.charCodeAt(i);
+  closeModal('friendModal');
+  toast(`Room ${code} Joined!`);
+  buildLevel(15, 'friend', seed, `Friend (${code})`);
+}
+
+// === LEVELS, SHOP, LOGIN, VIP ===
+function renderLevels(start, btnEl) {
+  if (btnEl) {
+    document.querySelectorAll('.range-tab').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+  const g = document.getElementById('lvlGrid');
+  let html = '';
+  for (let i = start; i < start + 20; i++) {
+    const locked = i > highestUnlocked;
+    const tag = i <= 10 ? 'Easy' : (i <= 100 ? 'Med' : (i <= 1000 ? 'Hard' : 'Master'));
+    html += `<button class="lvl-tile ${i === highestUnlocked ? 'current' : ''} ${locked ? 'locked' : ''}" onclick="${locked ? "toast('Beat previous level first!')" : `startSoloLevel(${i})`}">${i}<small>${tag}</small></button>`;
+  }
+  g.innerHTML = html;
+}
+// === REAL FACEBOOK LOGIN SDK (META APP ID: 2067967487250526) ===
+const FB_APP_ID = '2067967487250526';
+let fbSdkReady = false;
+window.fbAsyncInit = function() {
+  try {
+    FB.init({ appId: FB_APP_ID, cookie: true, xfbml: false, version: 'v21.0' });
+    fbSdkReady = true;
+  } catch (e) {}
+};
+(function(d, s, id) {
+  if (d.getElementById(id)) return;
+  const js = d.createElement(s); js.id = id; js.async = true;
+  js.src = 'https://connect.facebook.net/en_US/sdk.js';
+  d.head.appendChild(js);
+}(document, 'script', 'facebook-jssdk'));
+
+function sendNative(payload) {
+  try {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.coffeeJamBridge) {
+      window.webkit.messageHandlers.coffeeJamBridge.postMessage(payload);
+      return true;
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.postMessage === 'function') {
+      window.AndroidBridge.postMessage(JSON.stringify(payload));
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+window.onAdRewardGranted = function(kind) {
+  const amt = kind === 'coins300' ? 300 : (kind === 'doubleWin' ? 60 : (kind === 'chest' ? 250 : 150));
+  coins += amt; syncUI(); playDing();
+  toast(`+${amt} Gold Coins Added!`);
+  if (kind === 'doubleWin') closeModal('resultModal');
+};
+window.onNativeVipChanged = function(vip) {
+  isVip = !!vip; syncUI();
+  if (isVip) toast('Barista VIP Pass Active! Ads Removed.');
+};
+window.onNativeCoinsGranted = function(amt) {
+  coins += Number(amt || 0); syncUI(); playDing(); launchConfetti(22);
+  toast(`Purchased +${Number(amt || 0).toLocaleString()} Gold Coins!`);
+};
+window.onNativeRoomInvite = function(code) {
+  if (!code) return;
+  const clean = String(code).trim().toUpperCase();
+  const inp = document.getElementById('roomCodeInput');
+  if (inp) inp.value = clean;
+  if (typeof openFriendModal === 'function') openFriendModal();
+  toast(`Room ${clean} ready — tap Join Room!`);
+};
+window.onNativeSignIn = function(provider, name, picUrl) {
+  const nm = name || `Barista (${provider})`;
+  document.getElementById('playerName').textContent = nm;
+  const av = document.getElementById('avatarLetter');
+  if (picUrl) av.innerHTML = `<img src="${picUrl}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;"/>`;
+  else av.textContent = provider === 'Apple' ? '' : (provider === 'Google' ? 'G' : nm.charAt(0).toUpperCase());
+  document.getElementById('loginBadge').textContent = `${provider} Connected`;
+  closeModal('loginModal');
+  toast(`Welcome ${nm}!`);
+};
+
+function signInAs(provider) {
+  if (provider === 'Facebook') {
+    if (sendNative({ action: 'facebookLogin', appId: FB_APP_ID })) {
+      closeModal('loginModal');
+      return;
+    }
+    if (location.protocol === 'https:' && fbSdkReady && typeof FB !== 'undefined') {
+      FB.login((res) => {
+        if (res.authResponse) {
+          FB.api('/me', { fields: 'id,name,picture.type(normal)' }, (prof) => {
+            const nm = (prof && prof.name) ? prof.name : 'Facebook Barista';
+            const pic = prof && prof.picture && prof.picture.data && prof.picture.data.url;
+            window.onNativeSignIn('Facebook', nm, pic);
+          });
+        } else {
+          toast('Facebook Login Cancelled');
+        }
+      }, { scope: 'public_profile' });
+      return;
+    }
+    document.getElementById('playerName').textContent = 'Shehryar (FB)';
+    document.getElementById('avatarLetter').textContent = 'f';
+    document.getElementById('loginBadge').textContent = `FB SDK Ready (${fbSdkReady ? 'Live' : 'App ' + FB_APP_ID.slice(-4)})`;
+    closeModal('loginModal');
+    toast(`FB App ${FB_APP_ID} SDK ${fbSdkReady ? 'Verified!' : 'Wired (Needs HTTPS/App for OAuth)'}`);
+    return;
+  }
+  if (provider === 'Apple' && sendNative({ action: 'appleSignIn' })) {
+    closeModal('loginModal');
+    return;
+  }
+  document.getElementById('playerName').textContent = provider === 'Google' ? 'Shehryar (Google)' : 'Shehryar (Apple)';
+  document.getElementById('avatarLetter').textContent = provider === 'Google' ? 'G' : '';
+  document.getElementById('loginBadge').textContent = `${provider} Connected`;
+  closeModal('loginModal');
+  toast(`Signed in with ${provider}!`);
+}
+function watchRewardAd(kind) {
+  if (sendNative({ action: 'showRewarded', kind: kind || 'coins150' })) {
+    toast('Loading Rewarded Video Ad...');
+    return;
+  }
+  toast('Playing Rewarded Video Ad...');
+  setTimeout(() => { window.onAdRewardGranted(kind || 'coins150'); }, 900);
+}
+function buyProduct(pid, amt) {
+  if (sendNative({ action: 'purchase', productId: pid, amount: amt })) {
+    toast('Opening Store Checkout...');
+    return;
+  }
+  coins += amt; syncUI(); playDing();
+  toast(`Purchased +${amt.toLocaleString()} Gold Coins!`);
+}
+function buyVip(pid) {
+  if (sendNative({ action: 'purchase', productId: pid })) {
+    toast('Opening VIP Pass Checkout...');
+    return;
+  }
+  isVip = true; coins += 250; syncUI(); playDing();
+  toast('Barista VIP Pass Activated! Ads Removed.');
+}
+function selectTheme(theme, cost) {
+  if (!unlockedThemes.includes(theme)) {
+    if (coins < cost) { toast(`Need ${cost.toLocaleString()} Coins!`); return; }
+    coins -= cost; unlockedThemes.push(theme);
+  }
+  activeTheme = theme; syncUI(); playDing();
+  toast(`Theme Equipped: ${theme.toUpperCase()}`);
+}
+let unlockedItems = JSON.parse(localStorage.getItem('bp_items') || '[]');
+const DUEL_EMOJIS = [
+  { icon: '🔥', label: 'Fire!', pack: null },
+  { icon: '😎', label: 'Cool!', pack: null },
+  { icon: '👏', label: 'Bravo!', pack: null },
+  { icon: '☕', label: 'Cheers!', pack: null },
+  { icon: '😂', label: 'Haha!', pack: 'emoji_royal' },
+  { icon: '👑', label: 'King!', pack: 'emoji_royal' },
+  { icon: '💥', label: 'Boom!', pack: 'emoji_royal' },
+  { icon: '🚀', label: 'Speed!', pack: 'emoji_boss' },
+];
+function renderDuelEmojis() {
+  const bar = document.getElementById('duelEmojiBar');
+  if (!bar) return;
+  bar.innerHTML = DUEL_EMOJIS.map((em, i) => {
+    const locked = em.pack && !unlockedItems.includes(em.pack);
+    return `<button class="emoji-btn ${locked ? 'locked-em' : ''}" onclick="sendDuelEmoji(${i})">${em.icon}${locked ? '<span class="lock-mini">🔒</span>' : ''}</button>`;
+  }).join('');
+}
+function toggleDuelChat() {
+  renderDuelEmojis();
+  document.getElementById('duelChatDrawer').classList.toggle('open');
+}
+function showFloatingEmote(sender, icon, text) {
+  const el = document.createElement('div');
+  el.className = 'floating-emote';
+  el.innerHTML = `<span style="font-size:28px;">${icon}</span><div style="text-align:left;"><div style="font-size:10px;color:#fcd34d;font-weight:900;">${sender}</div><div style="font-size:13px;color:#fff;font-weight:900;">${text}</div></div>`;
+  document.body.appendChild(el);
+  playDing();
+  setTimeout(() => el.remove(), 1650);
+}
+function sendDuelEmoji(idx) {
+  const em = DUEL_EMOJIS[idx];
+  if (em.pack && !unlockedItems.includes(em.pack)) {
+    toast('Unlock this 3D Emoji Pack in Shop!');
+    return;
+  }
+  document.getElementById('duelChatDrawer').classList.remove('open');
+  showFloatingEmote('YOU', em.icon, em.label);
+  if (wsConn && wsConn.readyState === 1) {
+    wsConn.send(JSON.stringify({ type: 'ORDER_PROGRESS', action: 'EMOTE', icon: em.icon, text: em.label }));
+  } else {
+    setTimeout(() => showFloatingEmote(document.getElementById('rivalName').textContent, '😎', 'Game On!'), 1200);
+  }
+}
+function sendDuelChat(text) {
+  document.getElementById('duelChatDrawer').classList.remove('open');
+  showFloatingEmote('YOU', '💬', text);
+  if (wsConn && wsConn.readyState === 1) {
+    wsConn.send(JSON.stringify({ type: 'ORDER_PROGRESS', action: 'EMOTE', icon: '💬', text }));
+  } else {
+    setTimeout(() => showFloatingEmote(document.getElementById('rivalName').textContent, '☕', 'Good Luck!'), 1100);
+  }
+}
+function buyPaidItem(itemId, coinCost) {
+  if (unlockedItems.includes(itemId)) { toast('Already Owned & Equipped!'); return; }
+  if (coins < coinCost) { toast(`Need ${coinCost.toLocaleString()} Coins (or Buy Pack)!`); return; }
+  coins -= coinCost;
+  unlockedItems.push(itemId);
+  localStorage.setItem('bp_items', JSON.stringify(unlockedItems));
+  syncUI(); playApplause(); launchConfetti(22);
+  toast('Unlocked & Equipped!');
+}
+function openRewardChest() {
+  const prog = highestUnlocked % 5;
+  if (highestUnlocked < 5) {
+    toast(`Beat ${5 - prog} more levels or tap Watch Video Ad to open now!`);
+    return;
+  }
+  coins += 250; syncUI(); playApplause(); launchConfetti(30); flyCoinsToHud(7);
+  toast('Golden Barista Chest Opened! +250 Coins!');
+}
+function claimDailyChest() {
+  const today = new Date().toDateString();
+  if (localStorage.getItem('bp_daily') === today) {
+    toast('Daily Gift already claimed today!');
+    return;
+  }
+  localStorage.setItem('bp_daily', today);
+  const dot = document.getElementById('giftNotifDot');
+  if (dot) dot.style.display = 'none';
+  coins += 100; syncUI(); playDing(); launchConfetti(20);
+  toast('+100 Daily Barista Coins Claimed!');
+}
+function restorePurchases() {
+  if (sendNative({ action: 'restore' })) {
+    toast('Checking StoreKit / Play Billing...');
+    return;
+  }
+  toast('Checked StoreKit / Play Billing — Purchases Restored!');
+}
+function openLegal(url) {
+  if (sendNative({ action: 'openUrl', url })) return;
+  window.open(url, '_blank');
+}
+
+// Hide HTML mock banner bar inside native iOS/Android apps (real AdMob banner renders natively at bottom)
+if ((window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.coffeeJamBridge) || window.AndroidBridge) {
+  document.documentElement.classList.add('native-app');
+  const style = document.createElement('style');
+  style.textContent = `.native-app .app-shell { width: 100vw !important; max-width: 100vw !important; height: 100vh !important; border-radius: 0 !important; border: none !important; box-shadow: none !important; } .native-app .ad-footer { visibility: hidden; }`;
+  document.head.appendChild(style);
+}
+
+syncUI();
+</script>
+</body>
+</html>

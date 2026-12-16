@@ -1,0 +1,33 @@
+workflows:
+  coffeejam-ios:
+    name: Coffee Jam Saga (iOS IPA to App Store Connect)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - appstore_credentials
+      xcode: latest
+    scripts:
+      - name: 1. Install iOS Signing Certificate & Provisioning Profile
+        script: |
+          set -e
+          printf "%s" "$BUILD_CERTIFICATE_BASE64" | tr -d ' \n\r\t' | base64 --decode > /tmp/raw.p12
+          openssl pkcs12 -in /tmp/raw.p12 -passin "pass:$P12_PASSWORD" -nodes -out /tmp/extracted.pem
+          /usr/bin/openssl pkcs12 -export -in /tmp/extracted.pem -out /tmp/mac_compat.p12 -passout "pass:$P12_PASSWORD"
+          keychain initialize
+          keychain add-certificates --certificate /tmp/mac_compat.p12 --certificate-password "$P12_PASSWORD"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< $(/usr/bin/security cms -D -i profiles/CoffeeJamSaga_AppStore.mobileprovision))
+          cp profiles/CoffeeJamSaga_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
+          cp profiles/CoffeeJamSaga_AppStore.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"
+      - name: 2. Build & Upload iOS IPA to App Store Connect
+        script: |
+          set -e
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios
+          xcodegen generate
+          xcodebuild archive -project CoffeeJamSaga.xcodeproj -scheme CoffeeJamSaga -configuration Release -archivePath build/CoffeeJamSaga.xcarchive -allowProvisioningUpdates
+          xcodebuild -exportArchive -archivePath build/CoffeeJamSaga.xcarchive -exportPath export_ipa -exportOptionsPlist ExportOptions.plist
+          app-store-connect publish --path export_ipa/CoffeeJamSaga.ipa --key-id "$APPSTORE_API_KEY_ID" --issuer-id "$APPSTORE_ISSUER_ID" --private-key "$APPSTORE_API_PRIVATE_KEY"
+    artifacts:
+      - ios/export_ipa/*.ipa
